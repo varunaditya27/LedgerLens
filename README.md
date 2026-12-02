@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/brand/logo.svg" alt="LedgerLens" width="360"></p>
+<p align="center"><img src="assets/brand/banner.png" alt="LedgerLens: every payment finds its record. Two ledger columns with one pair of strands swapping places." width="100%"></p>
 
 <div align="center">
 
