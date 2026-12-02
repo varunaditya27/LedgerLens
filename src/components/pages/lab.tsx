@@ -1,13 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { DEFAULT_RULES, DEFAULT_SIM, candidates, candidatesNaive, reconcile, simulate } from "@/engine";
+import { DEFAULT_RULES, DEFAULT_SIM, candidates, candidatesNaive, hopcroftKarp, maxMatching, simulate } from "@/engine";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { LOOKALIKES, sweepPoint, type Point } from "@/lib/experiments";
 import { pct } from "@/lib/format";
-import { Chart, type Series } from "./chart";
+import { Chart, ChartSkeleton, type Series } from "./chart";
 
-const SIZES = [1000, 2000, 5000, 10000];
+const SIZES = [1000, 2000, 5000, 10000, 20000, 50000];
+/** Comparing every pair is quadratic; past this it would freeze the tab, so it is skipped. */
+const NAIVE_LIMIT = 10000;
 const tick = () => new Promise((r) => setTimeout(r, 0));
 const time = (f: () => unknown) => {
   const t = performance.now();
@@ -17,52 +20,70 @@ const time = (f: () => unknown) => {
 
 interface Scale {
   n: number;
-  naive: number;
+  naive: number | null;
   indexed: number;
-  matching: number;
+  edmondsKarp: number;
+  hopcroftKarp: number;
 }
 
 export function Lab() {
   const [sweep, setSweep] = useState<Point[]>([]);
   const [scale, setScale] = useState<Scale[]>([]);
-  const [running, setRunning] = useState(true);
+  const [status, setStatus] = useState<"running" | "done" | "error">("running");
+  const [error, setError] = useState("");
+  const [step, setStep] = useState(0);
   const token = useRef(0);
+  const total = LOOKALIKES.length + SIZES.length;
 
   const run = async () => {
     const me = ++token.current;
-    setRunning(true);
+    setStatus("running");
+    setError("");
+    setStep(0);
     setSweep([]);
     setScale([]);
     await tick();
-    const pts: Point[] = [];
-    for (const x of LOOKALIKES) {
-      pts.push(sweepPoint(x));
-      await tick();
-      if (token.current !== me) return;
+    try {
+      const pts: Point[] = [];
+      for (const x of LOOKALIKES) {
+        pts.push(sweepPoint(x));
+        setStep((k) => k + 1);
+        await tick();
+        if (token.current !== me) return;
+      }
+      const sc: Scale[] = [];
+      for (const n of SIZES) {
+        const d = simulate({ ...DEFAULT_SIM, n, noRefRate: 1, repeatRate: 0.25 });
+        const adj = candidates(d.internal, d.external, DEFAULT_RULES);
+        sc.push({
+          n,
+          naive: n <= NAIVE_LIMIT ? time(() => candidatesNaive(d.internal, d.external, DEFAULT_RULES)) : null,
+          indexed: time(() => candidates(d.internal, d.external, DEFAULT_RULES)),
+          edmondsKarp: time(() => maxMatching(adj, d.external.length)),
+          hopcroftKarp: time(() => hopcroftKarp(adj, d.external.length)),
+        });
+        setStep((k) => k + 1);
+        await tick();
+        if (token.current !== me) return;
+      }
+      setSweep(pts);
+      setScale(sc);
+      setStatus("done");
+    } catch (e) {
+      if (token.current === me) {
+        setError((e as Error).message);
+        setStatus("error");
+      }
     }
-    const sc: Scale[] = [];
-    for (const n of SIZES) {
-      const d = simulate({ ...DEFAULT_SIM, n, noRefRate: 1, repeatRate: 0.25 });
-      sc.push({
-        n,
-        naive: time(() => candidatesNaive(d.internal, d.external, DEFAULT_RULES)),
-        indexed: time(() => candidates(d.internal, d.external, DEFAULT_RULES)),
-        matching: reconcile(d.internal, d.external, DEFAULT_RULES, "maximum").ms.matching,
-      });
-      await tick();
-      if (token.current !== me) return;
-    }
-    setSweep(pts);
-    setScale(sc);
-    setRunning(false);
   };
 
   useEffect(() => {
-    // The experiments take about two seconds; starting them on arrival is the point of the page.
+    // The experiments take a few seconds; starting them on arrival is the point of the page.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void run();
   }, []);
 
+  const running = status === "running";
   const hardest = sweep[sweep.length - 1];
   const recall: Series[] = [
     { name: "Maximum", color: "var(--color-matched)", points: sweep.map((r) => [r.x, r.maximum]) },
@@ -73,17 +94,18 @@ export function Lab() {
     { name: "All pairs", color: "var(--color-unsure)", points: sweep.map((r) => [r.x, r.precision]) },
   ];
   const cost: Series[] = [
-    { name: "Every pair", color: "var(--color-lost)", points: scale.map((r) => [r.n, Math.max(r.naive, 0.1)]) },
-    { name: "Matching", color: "var(--color-rerouted)", points: scale.map((r) => [r.n, Math.max(r.matching, 0.1)]) },
+    { name: "Every pair", color: "var(--color-lost)", points: scale.filter((r) => r.naive !== null).map((r) => [r.n, Math.max(r.naive!, 0.1)]) },
+    { name: "Edmonds-Karp", color: "var(--color-rerouted)", points: scale.map((r) => [r.n, Math.max(r.edmondsKarp, 0.1)]) },
+    { name: "Hopcroft–Karp", color: "var(--color-unsure)", points: scale.map((r) => [r.n, Math.max(r.hopcroftKarp, 0.1)]) },
     { name: "Indexed", color: "var(--color-matched)", points: scale.map((r) => [r.n, Math.max(r.indexed, 0.1)]) },
   ];
   const headingCls = "max-w-[22ch] text-[length:var(--text-section)] font-extrabold uppercase leading-[0.92] tracking-[var(--tracking-display)]";
 
   return (
-    <main className="pt-28">
+    <main id="main" className="pt-28">
       <section className="container flex flex-wrap items-end justify-between gap-8">
         <div>
-          <p className="numeral text-[length:var(--text-numeral)] text-matched transition-opacity duration-[var(--dur-long)]" style={{ opacity: hardest ? 1 : 0.25 }} aria-live="polite">
+          <p className={`numeral text-[length:var(--text-numeral)] text-matched transition-opacity duration-[var(--dur-long)] ${running ? "pulse" : ""}`} style={{ opacity: hardest ? 1 : 0.25 }} aria-live="polite">
             {hardest ? `+${((hardest.maximum - hardest.greedy) * 100).toFixed(1)}` : "+0.0"}
             <span className="text-muted" style={{ fontSize: "0.34em", marginLeft: "0.12em" }}>points</span>
           </p>
@@ -93,13 +115,27 @@ export function Lab() {
               : "Running the experiments in your browser."}
           </p>
         </div>
-        <Button variant="solid" onClick={run} disabled={running}>{running ? "Running" : "Run again"}</Button>
+        <Button variant="solid" onClick={run} loading={running}>{running ? "Measuring" : "Run again"}</Button>
       </section>
+
+      {running && (
+        <section className="container mt-10" aria-label="Progress">
+          <div className="h-[3px] w-full bg-rule">
+            <div className="h-[3px] origin-left bg-accent transition-transform duration-[var(--dur-long)] ease-[var(--ease-out)]" style={{ transform: `scaleX(${step / total})` }} />
+          </div>
+          <p className="figure mt-2 text-sm text-muted">Step {Math.min(step + 1, total)} of {total}</p>
+        </section>
+      )}
+      {status === "error" && (
+        <section className="container mt-10">
+          <Notice tone="error" action={<Button variant="small" onClick={run}>Try again</Button>}>The experiments stopped: {error}. Nothing was changed.</Notice>
+        </section>
+      )}
 
       <section className="container mt-20">
         <h2 className={headingCls}>How many true pairs each method finds</h2>
         <div className="mt-8">
-          <Chart series={recall} gap={["Maximum", "Greedy"]} xLabel="Share of payments that look alike" xFormat={(v) => pct(v, 0)} yFormat={(v) => pct(v, 0)} />
+          {sweep.length ? <Chart series={recall} gap={["Maximum", "Greedy"]} xLabel="Share of payments that look alike" xFormat={(v) => pct(v, 0)} yFormat={(v) => pct(v, 0)} /> : <ChartSkeleton />}
         </div>
       </section>
 
@@ -107,7 +143,7 @@ export function Lab() {
         <div>
           <h2 className={headingCls}>How often a pair is right</h2>
           <div className="mt-8">
-            <Chart series={trust} xLabel="Share of payments that look alike" xFormat={(v) => pct(v, 0)} yFormat={(v) => pct(v, 0)} w={760} h={380} />
+            {sweep.length ? <Chart series={trust} xLabel="Share of payments that look alike" xFormat={(v) => pct(v, 0)} yFormat={(v) => pct(v, 0)} w={760} h={380} /> : <ChartSkeleton w={760} h={380} />}
           </div>
         </div>
         {hardest && (
@@ -127,7 +163,8 @@ export function Lab() {
       <section className="container mt-[var(--section-gap-s)] lg:ml-auto lg:max-w-[calc(var(--container)*0.62)]">
         <h2 className={headingCls}>How long matching takes</h2>
         <div className="mt-8">
-          <Chart series={cost} xLabel="Payments" xFormat={(v) => (v >= 1000 ? `${v / 1000}k` : String(v))} yFormat={(v) => `${v} ms`} logX logY w={800} h={400} />
+          {scale.length ? <Chart series={cost} xLabel="Payments" xFormat={(v) => (v >= 1000 ? `${v / 1000}k` : String(v))} yFormat={(v) => `${v} ms`} logX logY w={800} h={400} /> : <ChartSkeleton w={800} h={400} />}
+          <p className="mt-4 max-w-[60ch] text-sm text-muted">Comparing every pair stops at 10,000 payments because beyond that it would freeze this tab. The two matching algorithms give the same answer; Hopcroft–Karp is built for size.</p>
         </div>
       </section>
     </main>

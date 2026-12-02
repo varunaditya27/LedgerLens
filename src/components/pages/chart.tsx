@@ -148,3 +148,13 @@ export function Chart({
     </div>
   );
 }
+
+/** What a chart looks like while its numbers are still being measured. */
+export function ChartSkeleton({ w = 960, h = 420 }: { w?: number; h?: number }) {
+  return (
+    <div className="relative" style={{ aspectRatio: `${w}/${h}` }} role="status" aria-label="Measuring">
+      <div className="skeleton absolute inset-0" style={{ maskImage: "repeating-linear-gradient(0deg, var(--color-ink) 0 2px, transparent 2px 20%)" }} />
+      <p className="pulse absolute inset-0 grid place-items-center text-ink-2">Measuring in your browser…</p>
+    </div>
+  );
+}
