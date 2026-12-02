@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/brand/banner.png" alt="LedgerLens: every payment finds its record. Two ledger columns with one pair of strands swapping places." width="100%"></p>
+<p align="center"><img src="assets/brand/banner.png" alt="LedgerLens: match every payment to its bank record. Two columns of records with one pair of strands swapping places." width="100%"></p>
 
 <div align="center">
 
@@ -57,4 +57,4 @@ Open an issue before a large change. Run `pnpm test` and `pnpm lint` first.
 
 [MIT](LICENSE)
 
-<p align="center"><img src="assets/brand/mark.svg" alt="LedgerLens mark" width="40"><br>Find the swap.</p>
+<p align="center"><img src="assets/brand/mark.svg" alt="LedgerLens mark" width="40"><br>Match every payment to its bank record.</p>
