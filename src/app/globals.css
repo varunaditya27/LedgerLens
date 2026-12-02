@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-@theme {
+@theme static {
   --color-ink: #0b100f;
   --color-panel: #121a18;
   --color-rule: #24302c;
