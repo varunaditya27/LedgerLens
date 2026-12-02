@@ -1,26 +1,99 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-ink: #0b100f;
+  --color-panel: #121a18;
+  --color-rule: #24302c;
+  --color-paper: #e8efe9;
+  --color-dim: #8a9a93;
+  --color-lime: #c8f23d;
+  --color-flame: #ff6a2b;
+  --color-violet: #b49cff;
+  --color-alarm: #ff4565;
+  --color-sky: #5ccbff;
+  --font-display: var(--f-display), "Arial Narrow", Impact, sans-serif;
+  --font-mono: var(--f-mono), ui-monospace, monospace;
+  --font-sans: var(--f-sans), system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100vh;
+}
+
+::selection {
+  background: var(--color-lime);
+  color: var(--color-ink);
+}
+
+/* Green-bar printout banding: the ground of every list. */
+.bands > :nth-child(odd) {
+  background: color-mix(in srgb, var(--color-panel) 70%, transparent);
+}
+
+.num {
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: 0.82;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.btn {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--color-rule);
+  color: var(--color-paper);
+  background: var(--color-panel);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.btn:hover:not(:disabled) {
+  border-color: var(--color-lime);
+}
+.btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.btn[aria-pressed="true"],
+.btn-solid {
+  background: var(--color-lime);
+  color: var(--color-ink);
+  border-color: var(--color-lime);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-lime);
+  outline-offset: 2px;
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+.flowing {
+  stroke-dasharray: 6 6;
+  animation: flow 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flowing {
+    animation: none;
+  }
+  * {
+    transition-duration: 0s !important;
+  }
 }

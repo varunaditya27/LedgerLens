@@ -7,3 +7,4 @@ export * from "./reconcile";
 export * from "./simulate";
 export * from "./metrics";
 export * from "./csv";
+export * from "./rng";
