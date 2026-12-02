@@ -47,3 +47,17 @@ Every term used in LedgerLens, once, in plain words.
 **Precision and recall.** Of the pairs the engine reported, the share that are right (precision). Of the true pairs, the share the engine found (recall).
 
 **Lookalike payments.** Payments with the same amount, shop and method a few seconds apart. The cause of ambiguity.
+
+**Decision.** A ruling a person makes on one pair: confirm it or reject it. Confirmed pairs are fixed first and everything else works around them; rejected pairs are never used. Saved in the browser, by id.
+
+**Amount tolerance.** How far two amounts may differ and still count as the same payment, for fees or rounding. Default zero.
+
+**Matching window.** How long after a payment its bank record may arrive. Default three minutes.
+
+**Source and sink.** The two special points of a flow network. Flow starts at the source, passes through a payment and a record, and ends at the sink.
+
+**Reverse arc.** An arc that lets flow be taken back. In matching it is how an earlier choice gets undone.
+
+**Hopcroft-Karp.** A faster way to find the same maximum matching. It finds a whole layer of shortest augmenting paths at a time, which pays off on very large files.
+
+**Column mapper.** The step that asks which column of an uploaded file is the amount, the time and so on, and shows what will be read before loading it.

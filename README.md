@@ -6,7 +6,7 @@
 
 Match every payment to its bank record, and see exactly where the simple method loses money.
 
-![status: working demo](https://img.shields.io/badge/status-working%20demo-c8f23d?labelColor=0b100f) ![licence: MIT](https://img.shields.io/badge/licence-MIT-e8efe9?labelColor=0b100f)
+![CI](https://github.com/varunaditya27/LedgerLens/actions/workflows/ci.yml/badge.svg) ![status: working demo](https://img.shields.io/badge/status-working%20demo-c8f23d?labelColor=0b100f) ![licence: MIT](https://img.shields.io/badge/licence-MIT-e8efe9?labelColor=0b100f)
 
 </div>
 
@@ -19,6 +19,7 @@ LedgerLens treats the whole file as one puzzle. It finds the largest set of one-
 ## Principles
 
 - The algorithm is written from scratch and tested against exhaustive search. No matching library.
+- A person has the last word: confirm or reject any match and the rest re-solves around it.
 - Money is whole paise, never a float.
 - A maximum number of matches is not the same as correct matches, so ambiguous pairs are flagged, not hidden.
 - Every number comes from the engine, computed live in the browser or when the site is built. Nothing is typed in by hand.
@@ -27,25 +28,26 @@ LedgerLens treats the whole file as one puzzle. It finds the largest set of one-
 
 <p align="center"><img src="docs/diagrams/pipeline.svg" alt="Pipeline from two CSV files through shared references, candidate pairs, a flow network, augmenting paths and an ambiguity check to a verdict per record" width="100%"></p>
 
-- `src/engine`: flow network, Edmonds-Karp, matching, ambiguity detection, simulator, CSV, metrics. No UI imports.
-- `src/components`, `src/app`: a scroll-driven landing page and three working pages. Stage replays the algorithm, Workbench reconciles a day of payments, Lab runs the experiments.
+- `src/engine`: flow network, Edmonds-Karp, Hopcroft-Karp, matching, ambiguity detection, review decisions, file importer, simulator, metrics. No UI imports.
+- `src/components`, `src/app`: a scroll-driven landing page and the working pages. How it works replays the algorithm as matches or as the real flow network. The workbench reconciles a day of payments or your own two files. Experiments runs the tests live. Presenter mode is a scripted three and a half minute walkthrough. The report is the full write-up.
 
 ## Run it
 
 ```
 pnpm install
 pnpm dev
-pnpm test
+pnpm test        # engine and component tests
+pnpm build && pnpm test:e2e   # real browsers: Chromium, Firefox, a phone; WebKit in CI
 ```
 
 ## Status
 
-All three screens and the engine work. Matching is one-to-one only; batched payouts, refunds and fees are out of scope.
+Everything above works. Matching is one-to-one only; batched payouts, refunds and fees are out of scope. The evidence is simulated, because real bank data is private; the workbench takes your own files so you can test on real ones.
 
 ## Documentation
 
-- [Report](docs/report.md): the problem in plain words, the algorithm and its proof, the experiments, the limits.
-- [Design system](docs/design-system.md): tokens, type, components and motion rules.
+- [Report](docs/report.md), also at `/report` in the app: the problem in plain words, the algorithm and its proof, the experiments, the limits.
+- [Design system](docs/design-system.md): tokens, type, components, every state, and motion rules.
 - [Glossary](docs/glossary.md): every term used, defined once.
 - [Brand palette](assets/brand/palette.md): what each colour means.
 

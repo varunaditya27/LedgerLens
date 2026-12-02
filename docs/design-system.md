@@ -66,6 +66,30 @@ All values live in `src/app/tokens.css`. Components use tokens only.
 | Chart | `pages/chart.tsx` | Lines draw in; a crosshair reads exact values; a shaded gap marks the difference between two lines |
 | Ribbon | `landing/ribbon.tsx` | A moving strip of real statement lines, ticked or circled by the engine |
 
+## States
+
+Every component is designed in every state it can be in. A state is never colour alone: it has a drawn mark or a word as well.
+
+| State | How it looks | Where |
+| --- | --- | --- |
+| Rest, hover, focus, pressed, disabled | Buttons lift toward and press into their shadow; focus is a lime outline that appears instantly; disabled loses its shadow, dims its ink and shows a not-allowed cursor, so it is never opacity alone | Every control |
+| Loading, first time | A shimmering block shaped like what is coming, plus a sentence saying what is happening | Workbench numeral and pixel field, Lab charts |
+| Loading, update | The old result stays visible at half strength with "updating" beside it, never blanked | Workbench |
+| Busy button | Label stays, a small spinner appears, repeat clicks are ignored | `Button loading` |
+| Progress | A thin lime bar and "Step 3 of 14" | Lab |
+| Empty, calm | A pen-drawn tick and one sentence: "Nothing needs a check." | Workbench list |
+| Empty, none selected or filtered out | A pen-drawn circle and what to do next | Inspector, filtered list |
+| Success | Green-ticked notice | Column mapper |
+| Warning | Orange notice with a triangle: rows skipped, nothing matched, storage blocked | Mapper, Workbench |
+| Error | Red notice, read aloud immediately, with the action that fixes it | Upload, matching, Lab |
+| Partial | Only one of two files loaded: a blue notice says which one is missing | Workbench |
+| No results | A warning that names the likely cause: names written differently, window too narrow, Reference mode | Workbench |
+| Not found, crashed | Full-page designed screens with a hand note and a way out | `not-found.tsx`, `error.tsx` |
+| Reduced motion | No smooth scroll, loops, tilt, lift, shimmer or spin; content never waits for motion | Everywhere |
+| Keyboard | Skip link, tab order, arrow keys move through the pixel field, Enter opens a record | Everywhere, pixel field |
+| Storage blocked | Decisions still work for the session, and a notice says they will not be saved | Workbench |
+| Worker failed | The same job runs on the main thread, silently | Workbench |
+
 ## Motion
 
 - Headlines: words rise out of a mask, then the highlighter swipes across.

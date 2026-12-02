@@ -60,7 +60,19 @@ Those three cases are found in one linear pass (`src/engine/ambiguity.ts`). Pair
 
 Every record ends with one verdict: verified, certain, ambiguous, wrong amount, outbid (records fit but others claimed them), no record, or no payment (bank record with nothing behind it).
 
-## 6. Experiments
+## 6. The person in the loop
+
+A flagged pair needs a decision, so the workbench lets you make one. Confirming a pair fixes it before matching starts and everything else works around it, which usually turns its twin from ambiguous to certain. Rejecting a pair removes it from the graph, so the matcher must find another answer. Decisions are keyed by payment and record id, saved in the browser, and can be downloaded. The matching window and the amount tolerance are also settings, because real banks have their own delays and fees.
+
+## 7. Real files
+
+Real bank exports do not use our column names. The workbench reads any CSV, guesses the amount, time, shop and reference columns from common header names, shows what it will read, and tells you which rows it cannot read. A time with no zone is read as India time. If the shop column is missing, every record counts as the same shop; if it is present in both files, the names must be written the same way.
+
+## 8. Scale
+
+Edmonds-Karp finds one augmenting path per search. Hopcroft-Karp finds a whole layer of shortest paths per pass and needs about the square root of the vertex count in passes, so very large files use it. Both are tested to find the same maximum size on 300 random graphs and on a 3,000-payment simulated day. Matching runs in a background worker so the page stays responsive, and the worker steps aside for the main thread if the browser cannot run it. Experiments times both algorithms up to 50,000 payments. Comparing every pair stops at 10,000, because beyond that it would freeze the tab.
+
+## 9. Experiments
 
 Real payment data is private, so the experiments use a seeded simulator (`src/engine/simulate.ts`). It writes the true pairing first, then damages the bank file: some records dropped, references lost, fees shaved off amounts, stray records added, and the file shuffled into the bank's own order. The matcher never sees the true pairing; it is used only to score the result.
 
@@ -72,15 +84,17 @@ The Lab screen reruns these in the visitor's browser. Setup: 2,000 payments, eve
 
 Timings depend on the machine. The accuracy numbers are repeatable because the simulator is seeded.
 
-## 7. Limits
+## 10. Limits
 
 - One payment to one bank record. Banks usually pay out many payments in one deposit, and refunds, fees, chargebacks and currency conversion change amounts. None of that is modelled.
 - The matching rules (same amount, shop, method, three-minute window) are assumptions. A real bank has its own delays. The window is a setting.
 - Certain means certain under the rules. If a rule is wrong, a certain pair can be wrong; the 99.9% above comes from strays that look like real records.
 - The simulator is not real data. Its numbers show the shape of the effect, not what any real company would see.
-- Maximum matching is the right count, not proof of who paid whom. Ambiguous pairs need a human.
+- Maximum matching is the right count, not proof of who paid whom. Ambiguous pairs need a human, and now the app lets one decide.
+- Decisions and settings live in this browser only. There is no account and no sync between devices.
+- Uploaded files are read in the browser and never sent anywhere. Files over 40 MB are refused; split them by month.
 
-## 8. Where to look in the code
+## 11. Where to look in the code
 
 | Idea | File |
 | --- | --- |
@@ -90,4 +104,8 @@ Timings depend on the machine. The accuracy numbers are repeatable because the s
 | The three-pass pipeline | `src/engine/reconcile.ts` |
 | Candidate search | `src/engine/candidates.ts` |
 | Simulator and scoring | `src/engine/simulate.ts`, `src/engine/metrics.ts` |
-| Tests, including exhaustive checks | `src/engine/engine.test.ts` |
+| Review decisions | `src/engine/reconcile.ts`, `src/components/pages/workbench.tsx` |
+| File importer | `src/engine/table.ts`, `src/components/pages/column-mapper.tsx` |
+| Hopcroft-Karp | `src/engine/hopcroft.ts` |
+| The flow network as drawn | `src/engine/network.ts`, `src/components/network-view.tsx` |
+| Tests: engine, components, browsers | `src/engine/engine.test.ts`, `src/components/components.test.tsx`, `e2e/app.spec.ts` |
