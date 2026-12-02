@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1760 270" width="1760" height="270" role="img" aria-label="LedgerLens pipeline: two files, shared references, candidate pairs, flow network, augmenting paths, ambiguity check, verdict per record">
+<title>LedgerLens pipeline</title>
+<rect width="1760" height="270" fill="#0b100f"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 L9 5 L0 9" fill="none" stroke="#8a9a93" stroke-width="1.6"/></marker></defs>
+<text x="880.0" y="52" text-anchor="middle" font-family="Arial Narrow,Impact,sans-serif" font-weight="800" font-size="32" letter-spacing="2" fill="#e8efe9">ONE PASS FROM TWO FILES TO A VERDICT</text>
+<rect x="20.0" y="100" width="208" height="130" fill="#121a18" stroke="#24302c"/>
+<rect x="20.0" y="100" width="208" height="6" fill="#8a9a93"/>
+<text x="36.0" y="142" font-family="monospace" font-weight="700" font-size="15" fill="#e8efe9">Two CSV files</text>
+<text x="36.0" y="172" font-family="monospace" font-size="13" fill="#8a9a93">payments and bank</text>
+<path d="M234.0 185 H266.0" stroke="#8a9a93" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="272.0" y="100" width="208" height="130" fill="#121a18" stroke="#24302c"/>
+<rect x="272.0" y="100" width="208" height="6" fill="#e8efe9"/>
+<text x="288.0" y="142" font-family="monospace" font-weight="700" font-size="15" fill="#e8efe9">Shared reference</text>
+<text x="288.0" y="172" font-family="monospace" font-size="13" fill="#8a9a93">pair up the sure</text>
+<text x="288.0" y="192" font-family="monospace" font-size="13" fill="#8a9a93">ones</text>
+<path d="M486.0 185 H518.0" stroke="#8a9a93" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="524.0" y="100" width="208" height="130" fill="#121a18" stroke="#24302c"/>
+<rect x="524.0" y="100" width="208" height="6" fill="#8a9a93"/>
+<text x="540.0" y="142" font-family="monospace" font-weight="700" font-size="15" fill="#e8efe9">Candidate pairs</text>
+<text x="540.0" y="172" font-family="monospace" font-size="13" fill="#8a9a93">index by amount,</text>
+<text x="540.0" y="192" font-family="monospace" font-size="13" fill="#8a9a93">merchant, method;</text>
+<text x="540.0" y="212" font-family="monospace" font-size="13" fill="#8a9a93">slide a time window</text>
+<path d="M738.0 185 H770.0" stroke="#8a9a93" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="776.0" y="100" width="208" height="130" fill="#121a18" stroke="#24302c"/>
+<rect x="776.0" y="100" width="208" height="6" fill="#ff6a2b"/>
+<text x="792.0" y="142" font-family="monospace" font-weight="700" font-size="15" fill="#e8efe9">Flow network</text>
+<text x="792.0" y="172" font-family="monospace" font-size="13" fill="#8a9a93">source, payments,</text>
+<text x="792.0" y="192" font-family="monospace" font-size="13" fill="#8a9a93">records, sink</text>
+<path d="M990.0 185 H1022.0" stroke="#8a9a93" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="1028.0" y="100" width="208" height="130" fill="#121a18" stroke="#24302c"/>
+<rect x="1028.0" y="100" width="208" height="6" fill="#c8f23d"/>
+<text x="1044.0" y="142" font-family="monospace" font-weight="700" font-size="15" fill="#e8efe9">Augmenting paths</text>
+<text x="1044.0" y="172" font-family="monospace" font-size="13" fill="#8a9a93">breadth-first, one</text>
+<text x="1044.0" y="192" font-family="monospace" font-size="13" fill="#8a9a93">match per path</text>
+<path d="M1242.0 185 H1274.0" stroke="#8a9a93" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="1280.0" y="100" width="208" height="130" fill="#121a18" stroke="#24302c"/>
+<rect x="1280.0" y="100" width="208" height="6" fill="#b49cff"/>
+<text x="1296.0" y="142" font-family="monospace" font-weight="700" font-size="15" fill="#e8efe9">Ambiguity check</text>
+<text x="1296.0" y="172" font-family="monospace" font-size="13" fill="#8a9a93">which pairs are</text>
+<text x="1296.0" y="192" font-family="monospace" font-size="13" fill="#8a9a93">forced</text>
+<path d="M1494.0 185 H1526.0" stroke="#8a9a93" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<rect x="1532.0" y="100" width="208" height="130" fill="#121a18" stroke="#24302c"/>
+<rect x="1532.0" y="100" width="208" height="6" fill="#e8efe9"/>
+<text x="1548.0" y="142" font-family="monospace" font-weight="700" font-size="15" fill="#e8efe9">Verdict per record</text>
+<text x="1548.0" y="172" font-family="monospace" font-size="13" fill="#8a9a93">certain, ambiguous,</text>
+<text x="1548.0" y="192" font-family="monospace" font-size="13" fill="#8a9a93">missing...</text>
+</svg>
