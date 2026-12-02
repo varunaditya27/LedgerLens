@@ -8,6 +8,7 @@ const mono = IBM_Plex_Mono({ variable: "--f-mono", subsets: ["latin"], weight: [
 const sans = IBM_Plex_Sans({ variable: "--f-sans", subsets: ["latin"], weight: ["400", "500", "600"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
   title: "LedgerLens",
   description: "Match every payment to its bank record, and see why greedy matching loses money.",
 };

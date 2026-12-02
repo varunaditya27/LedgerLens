@@ -112,7 +112,7 @@ export function Workbench() {
 
   return (
     <main className="px-5 pb-16 sm:px-8">
-      <section className="grid gap-8 lg:grid-cols-[1fr_20rem]">
+      <section className="grid gap-8 pt-4 lg:grid-cols-[1fr_20rem]">
         <div>
           <div className="num" style={{ fontSize: "clamp(6rem, 14vw, 14rem)" }} aria-live="polite">
             {result.matched.toLocaleString("en-IN")}
