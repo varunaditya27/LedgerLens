@@ -16,6 +16,8 @@ interface Args {
 
 interface Done {
   key: string;
+  /** Which data the result belongs to. A result is never shown against different data. */
+  dataKey: string;
   result: Result | null;
   error: string | null;
 }
@@ -33,7 +35,7 @@ const run = (j: Omit<Job, "id">) =>
  */
 export function useReconcile(a: Args) {
   const key = [a.dataKey, a.strategy, a.rules.windowMs, a.rules.toleranceMinor ?? 0, a.decisions.map((d) => `${d.verdict[0]}${d.payment}${d.record}`).join(",")].join("|");
-  const [done, setDone] = useState<Done>({ key: "", result: null, error: null });
+  const [done, setDone] = useState<Done>({ key: "", dataKey: "", result: null, error: null });
   const [attempt, setAttempt] = useState(0);
   const worker = useRef<Worker | null>(null);
   const hello = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -43,8 +45,8 @@ export function useReconcile(a: Args) {
     const id = latest.current.id + 1;
     latest.current = { id, key, args: a };
     const cur = () => latest.current;
-    const settle = (forId: number, d: Omit<Done, "key">) => {
-      if (forId === cur().id) setDone({ key: cur().key, ...d });
+    const settle = (forId: number, d: Pick<Done, "result" | "error">) => {
+      if (forId === cur().id) setDone({ key: cur().key, dataKey: cur().args.dataKey, ...d });
     };
     // Always reads the newest request, so it is safe to call from a timer that outlived its effect.
     const onMain = () =>
@@ -92,5 +94,6 @@ export function useReconcile(a: Args) {
   useEffect(() => () => worker.current?.terminate(), []);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
-  return { result: done.result, error: done.key === key ? done.error : null, busy: done.key !== key, retry };
+  const sameData = done.dataKey === a.dataKey;
+  return { result: sameData ? done.result : null, error: done.key === key ? done.error : null, busy: done.key !== key, retry };
 }

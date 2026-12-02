@@ -106,6 +106,10 @@
     --btn-ink: var(--color-slip);
     --btn-shadow: var(--color-accent);
   }
+  .slip :focus-visible {
+    outline-color: var(--color-slip-ink);
+    outline-width: 3px;
+  }
   .slip .btn--solid {
     --btn-bg: var(--color-accent);
     --btn-ink: var(--color-accent-ink);
@@ -482,7 +486,8 @@ html {
 
   dialog.sheet {
     margin: auto;
-    width: min(46rem, calc(100vw - 2rem));
+    width: calc(100% - var(--space-xl));
+    max-width: 46rem;
     max-height: calc(100svh - 2rem);
     padding: 0;
     border: 0;
@@ -556,7 +561,7 @@ html {
   font-size: var(--text-display);
   font-weight: 800;
   text-transform: uppercase;
-  line-height: 0.92;
+  line-height: 1;
   letter-spacing: var(--tracking-display);
 }
 .prose h2 {
@@ -564,7 +569,7 @@ html {
   font-size: var(--text-section);
   font-weight: 800;
   text-transform: uppercase;
-  line-height: 0.95;
+  line-height: 1;
   letter-spacing: var(--tracking-display);
 }
 .prose h2::after {
@@ -594,7 +599,9 @@ html {
   background: var(--color-paper-2);
 }
 .prose table {
-  width: 100%;
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
   margin-top: var(--space-lg);
   border-collapse: collapse;
   font-size: var(--text-md);

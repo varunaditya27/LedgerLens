@@ -7,6 +7,7 @@ import { Empty } from "@/components/ui/empty";
 import { Notice } from "@/components/ui/notice";
 import { Range } from "@/components/ui/range";
 import { Segmented } from "@/components/ui/segmented";
+import { BRAND } from "@/lib/brand";
 import { download } from "@/lib/download";
 import { clock, money, pct } from "@/lib/format";
 import { ATTENTION, ORDER, STATUS } from "@/lib/status";
@@ -53,7 +54,7 @@ export function Workbench() {
 
   const info = (s: Status) =>
     s === "forced" && strategy === "greedy"
-      ? { label: "Taken, unchecked", hex: "#8a9a93", why: "Greedy took the first free record and never checked for a better assignment." }
+      ? { label: "Taken, unchecked", hex: BRAND.muted, why: "Greedy took the first free record and never checked for a better assignment." }
       : STATUS[s];
 
   const refs: Ref[] = useMemo(() => {
@@ -173,7 +174,7 @@ export function Workbench() {
                       e.target.value = "";
                     }}
                   />
-                  <Button variant="small" className="w-full justify-center text-center" onClick={() => input.current[side]?.click()}>
+                  <Button variant="small" className="w-full justify-center whitespace-nowrap text-center" onClick={() => input.current[side]?.click()}>
                     {files[side] ? `Replace ${side} file` : `Upload ${side} CSV`}
                   </Button>
                 </span>
@@ -195,11 +196,11 @@ export function Workbench() {
             {files.payments && !files.bank && <Notice tone="info">Payments are ready. Upload the bank file to match them.</Notice>}
             {files.bank && !files.payments && <Notice tone="info">The bank file is ready. Upload the payments file to match them.</Notice>}
             {uploadError && <Notice tone="error">{uploadError}</Notice>}
-            <div className="grid grid-cols-2 gap-3">
-              <Button variant="small" className="justify-center text-center" onClick={() => { download("payments.csv", toCsv(sample.internal)); download("bank.csv", toCsv(sample.external)); }}>
+            <div className="grid gap-3 min-[420px]:grid-cols-2">
+              <Button variant="small" className="justify-center whitespace-nowrap text-center" onClick={() => { download("payments.csv", toCsv(sample.internal)); download("bank.csv", toCsv(sample.external)); }}>
                 Download sample CSVs
               </Button>
-              <Button variant="small" className="justify-center text-center" disabled={!result || busy} onClick={() => result && download("reconciliation.csv", resultCsv(internal, external, result.internal))}>
+              <Button variant="small" className="justify-center whitespace-nowrap text-center" disabled={!result || busy} onClick={() => result && download("reconciliation.csv", resultCsv(internal, external, result.internal))}>
                 Download results
               </Button>
             </div>
@@ -281,17 +282,18 @@ export function Workbench() {
               )}
             </div>
             {!settingsReady && <div className="mb-4"><Notice tone="warning">This browser won’t save anything. Your decisions work until you close the tab.</Notice></div>}
+            {listed.length > 200 && <p className="label mb-2">{(listed.length - 200).toLocaleString("en-IN")} more not shown. Narrow the list with the outcome buttons.</p>}
             <div className="bands max-h-[30rem] overflow-y-auto border-y border-rule">
               {listed.slice(0, 200).map((r) => {
                 const e = entryOf(r);
                 const st = info(statusOf(r));
                 const on = sel?.side === r.side && sel.idx === r.idx;
                 return (
-                  <button key={`${r.side}${r.idx}`} onClick={() => setSel(r)} aria-pressed={on} className="grid w-full grid-cols-[6.5rem_7rem_6rem_1fr] items-center gap-3 px-3 py-2.5 text-left text-sm transition-colors hover:bg-paper-3 aria-pressed:bg-paper-3">
+                  <button key={`${r.side}${r.idx}`} onClick={() => setSel(r)} aria-pressed={on} className="grid w-full grid-cols-[auto_1fr] items-center gap-x-3 px-3 sm:grid-cols-[6.5rem_7rem_6rem_1fr] py-2.5 text-left text-sm transition-colors hover:bg-paper-3 aria-pressed:bg-paper-3">
                     <span className="figure">{e.id}</span>
                     <span className="figure text-right">{money(e.amount)}</span>
-                    <span className="figure text-muted">{clock(e.at)}</span>
-                    <span style={{ color: st.hex }}>{st.label}</span>
+                    <span className="figure text-muted max-sm:hidden">{clock(e.at)}</span>
+                    <span className="max-sm:col-span-2" style={{ color: st.hex }}>{st.label}</span>
                   </button>
                 );
               })}
@@ -302,7 +304,6 @@ export function Workbench() {
                 <Empty tone="circle" title="No records in these outcomes.">Pick a different outcome above, or clear the filter by selecting it again.</Empty>
               )}
             </div>
-            {listed.length > 200 && <p className="label mt-2">{(listed.length - 200).toLocaleString("en-IN")} more not shown. Narrow the list with the outcome buttons.</p>}
           </div>
 
           <div className="slip min-h-72 px-7 pt-8 lg:rotate-1" style={{ borderTop: `8px solid ${detailRow ? info(detailRow.status).hex : "var(--color-rule)"}` }}>
@@ -318,7 +319,7 @@ export function Workbench() {
                     </div>
                   ))}
                 </dl>
-                <p className="text-sm" style={{ color: info(detailRow.status).hex === "#e8efe9" ? "var(--color-ink)" : undefined }}>
+                <p className="text-sm" style={{ color: info(detailRow.status).hex === BRAND.paper ? "var(--color-ink)" : undefined }}>
                   <span className="font-semibold">{info(detailRow.status).label}.</span> {info(detailRow.status).why}
                 </p>
                 {detailRow.partner !== -1 && (

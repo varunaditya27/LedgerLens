@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { BRAND } from "@/lib/brand";
 
 const CELL = 9;
 const GAP = 2;
@@ -74,13 +75,13 @@ export function PixelField({
         const x = (lens % cols) * STEP + CELL / 2;
         const y = Math.floor(lens / cols) * STEP + CELL / 2;
         g.fillStyle = cells[lens].color;
-        g.strokeStyle = "#e8efe9";
+        g.strokeStyle = BRAND.paper;
         g.lineWidth = 2;
         g.fillRect(x - 9, y - 9, 18, 18);
         g.strokeRect(x - 9, y - 9, 18, 18);
       }
       if (selected !== null) {
-        g.strokeStyle = "#e8efe9";
+        g.strokeStyle = BRAND.paper;
         g.lineWidth = 2;
         g.strokeRect((selected % cols) * STEP - 3, Math.floor(selected / cols) * STEP - 3, CELL + 6, CELL + 6);
       }
