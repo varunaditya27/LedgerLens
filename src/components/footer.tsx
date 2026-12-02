@@ -9,7 +9,8 @@ export function Footer() {
           <Link href="/stage">How it works</Link>
           <Link href="/workbench">Workbench</Link>
           <Link href="/lab">Experiments</Link>
-          <a href="https://github.com/varunaditya27/LedgerLens/blob/main/docs/report.md">Report</a>
+          <Link href="/report">Report</Link>
+          <Link href="/present">Presenter mode</Link>
           <a href="https://github.com/varunaditya27/LedgerLens">Source code</a>
         </nav>
       </div>

@@ -7,7 +7,7 @@ import { Twins } from "@/components/landing/twins";
 
 export default function Home() {
   return (
-    <main>
+    <main id="main">
       <Hero />
       <Ribbon />
       <Story />
