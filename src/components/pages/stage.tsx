@@ -1,0 +1,122 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { Strands } from "@/components/strands";
+import { Button } from "@/components/ui/button";
+import { Back, Forward, Pause, Play, Replay, Shuffle } from "@/components/ui/icons";
+import { Segmented } from "@/components/ui/segmented";
+import { Timeline, type Beat } from "@/components/ui/timeline";
+import { money } from "@/lib/format";
+import { greedyFrames, maximumFrames, pitchCase, shuffleCase, type Frame } from "@/lib/stage";
+
+type Mode = "greedy" | "maximum";
+
+const beatOf = (f: Frame, i: number): Beat => (i === 0 ? "start" : f.dropped.length ? "reroute" : f.fresh.length ? "match" : "stuck");
+
+export function Stage() {
+  const [seed, setSeed] = useState<number | null>(null);
+  const c = useMemo(() => (seed === null ? pitchCase() : shuffleCase(seed)), [seed]);
+  const [mode, setMode] = useState<Mode>("greedy");
+  const [step, setStep] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const [story, setStory] = useState(true);
+
+  const frames = useMemo(() => (mode === "greedy" ? greedyFrames(c) : maximumFrames(c)), [c, mode]);
+  const last = frames.length - 1;
+  const frame = frames[Math.min(step, last)];
+  const final = step >= last;
+  const beats = useMemo(() => frames.map(beatOf), [frames]);
+
+  useEffect(() => {
+    if (!playing) return;
+    const t = setTimeout(
+      () => {
+        if (!final) setStep((s) => s + 1);
+        else if (story && mode === "greedy") {
+          setMode("maximum");
+          setStep(0);
+        } else {
+          setPlaying(false);
+          setStory(false);
+        }
+      },
+      final ? 2400 : 1100,
+    );
+    return () => clearTimeout(t);
+  }, [playing, final, story, mode, step]);
+
+  const unreconciled = c.left.reduce((sum, e, u) => (frame.match[u] === -1 ? sum + e.amount : sum), 0);
+  const full = frame.size === c.left.length;
+  const manual = () => {
+    setStory(false);
+    setPlaying(false);
+  };
+  const restart = (s: number | null) => {
+    setSeed(s);
+    setMode("greedy");
+    setStep(0);
+    setStory(true);
+    setPlaying(true);
+  };
+
+  return (
+    <main className="relative isolate min-h-[100svh] overflow-hidden pt-24">
+      <div className="container grid min-h-[calc(100svh-6rem)] gap-10 pb-10 lg:grid-cols-[5fr_7fr] lg:gap-16">
+        <section className="flex flex-col justify-between gap-10">
+          <div className="flex flex-wrap items-center gap-3">
+            <Segmented
+              label="Matching method"
+              value={mode}
+              options={[{ id: "greedy", label: "Greedy" }, { id: "maximum", label: "Maximum matching" }]}
+              onChange={(m) => {
+                setStory(false);
+                setMode(m);
+                setStep(0);
+                setPlaying(true);
+              }}
+            />
+          </div>
+
+          <div>
+            <p className="numeral text-[length:var(--text-numeral)] transition-colors duration-[var(--dur-long)]" style={{ color: final ? (full ? "var(--color-matched)" : "var(--color-lost)") : "var(--color-ink)" }} aria-live="polite">
+              {frame.size}
+              <span className="text-muted" style={{ fontSize: "0.4em", marginLeft: "0.1em" }}>of {c.left.length}</span>
+            </p>
+            <p key={`${mode}${step}${seed}`} className="figure mt-8 min-h-14 max-w-[30ch] animate-[rise_500ms_var(--ease-out)_both] text-[length:var(--text-lg)]">
+              {frame.caption}
+            </p>
+            <p className="figure mt-2 h-6 text-sm transition-opacity duration-[var(--dur-long)]" style={{ color: unreconciled ? "var(--color-lost)" : "var(--color-matched)", opacity: final ? 1 : 0 }}>
+              {money(unreconciled)} unreconciled
+            </p>
+          </div>
+
+          <div className="space-y-6">
+            <Timeline beats={beats} step={step} onSeek={(i) => { manual(); setStep(i); }} />
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="small" aria-label="Previous step" disabled={step === 0} onClick={() => { manual(); setStep((s) => Math.max(0, s - 1)); }}><Back /></Button>
+              <Button variant="solid" aria-label={playing && !final ? "Pause" : final ? "Replay" : "Play"} onClick={() => { setStory(false); if (final) setStep(0); setPlaying(!playing || final); }}>
+                {playing && !final ? <Pause /> : final ? <Replay /> : <Play />}
+                {playing && !final ? "Pause" : final ? "Replay" : "Play"}
+              </Button>
+              <Button variant="small" aria-label="Next step" disabled={final} onClick={() => { manual(); setStep((s) => Math.min(last, s + 1)); }}><Forward /></Button>
+              <span className="flex-1" />
+              <Segmented
+                label="Example"
+                value={seed === null ? "pitch" : "shuffle"}
+                options={[{ id: "pitch", label: "Three payments" }, { id: "shuffle", label: "Six payments" }]}
+                onChange={(v) => restart(v === "pitch" ? null : 1)}
+              />
+              {seed !== null && (
+                <Button variant="small" aria-label="New puzzle" onClick={() => restart(seed + 1)}><Shuffle /></Button>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <section className="flex items-center">
+          <Strands c={c} frame={frame} final={final} />
+        </section>
+      </div>
+    </main>
+  );
+}

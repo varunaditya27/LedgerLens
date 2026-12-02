@@ -1,4 +1,4 @@
-import { Lab } from "@/components/lab";
+import { Lab } from "@/components/pages/lab";
 
 export const metadata = { title: "Lab · LedgerLens" };
 

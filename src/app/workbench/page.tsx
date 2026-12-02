@@ -1,4 +1,4 @@
-import { Workbench } from "@/components/workbench";
+import { Workbench } from "@/components/pages/workbench";
 
 export const metadata = { title: "Workbench · LedgerLens" };
 
