@@ -66,7 +66,7 @@ const pairs = (match: number[]) => match.flatMap((v, u): [number, number][] => (
 export function greedyFrames(c: Case): Frame[] {
   const match = new Array<number>(c.left.length).fill(-1);
   const taken = new Set<number>();
-  const frames: Frame[] = [{ match: [...match], fresh: [], dropped: [], size: 0, caption: "First free record wins." }];
+  const frames: Frame[] = [{ match: [...match], fresh: [], dropped: [], size: 0, caption: "Greedy gives each payment the first free record that fits." }];
   c.adj.forEach((list, u) => {
     const v = list.find((x) => !taken.has(x));
     if (v !== undefined) {
@@ -80,10 +80,10 @@ export function greedyFrames(c: Case): Frame[] {
       size: pairs(match).length,
       caption:
         v !== undefined
-          ? `${c.left[u].id} takes ${c.right[v].id}`
+          ? `${c.left[u].id} takes ${c.right[v].id}.`
           : list.length
-            ? `${c.left[u].id}: every candidate is taken`
-            : `${c.left[u].id}: no candidate`,
+            ? `${c.left[u].id} fits records that are already taken, so it gets none.`
+            : `${c.left[u].id} has no record that fits.`,
     });
   });
   return frames;
@@ -95,7 +95,7 @@ export function maximumFrames(c: Case): Frame[] {
   const matchL = new Int32Array(c.left.length).fill(-1);
   const matchR = new Int32Array(c.right.length).fill(-1);
   const frames: Frame[] = [
-    { match: Array.from(matchL), fresh: [], dropped: [], size: 0, caption: "Search for a path that adds one match." },
+    { match: Array.from(matchL), fresh: [], dropped: [], size: 0, caption: "Maximum matching looks for a way to give every payment a record." },
   ];
   for (const a of steps) {
     applyAugmentation(matchL, matchR, a);
@@ -106,8 +106,8 @@ export function maximumFrames(c: Case): Frame[] {
       dropped: a.left.slice(1).map((u, k) => [u, a.right[k]]),
       size: frames[frames.length - 1].size + 1,
       caption: rerouted
-        ? a.left.map((u, k) => `${c.left[u].id} ${k === 0 ? "takes" : "moves to"} ${c.right[a.right[k]].id}`).join(" · ")
-        : `${c.left[a.left[0]].id} takes ${c.right[a.right[0]].id}`,
+        ? a.left.map((u, k) => `${c.left[u].id} ${k === 0 ? "takes" : "moves to"} ${c.right[a.right[k]].id}`).join(", and ") + "."
+        : `${c.left[a.left[0]].id} takes ${c.right[a.right[0]].id}.`,
     });
   }
   return frames;

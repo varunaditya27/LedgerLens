@@ -1,13 +1,13 @@
 import type { Status } from "@/engine";
 
 export const STATUS: Record<Status, { label: string; hex: string; why: string }> = {
-  verified: { label: "Verified", hex: "#e8efe9", why: "Shared reference matched." },
-  forced: { label: "Certain", hex: "#c8f23d", why: "Only one assignment works, so this pair is certain." },
-  ambiguous: { label: "Ambiguous", hex: "#b49cff", why: "Another equally good assignment exists. A person must confirm." },
-  discrepancy: { label: "Wrong amount", hex: "#ff6a2b", why: "Same merchant and time, different amount." },
-  conflict: { label: "Outbid", hex: "#ff4565", why: "Records fit, but other payments already claimed them." },
-  missing: { label: "No record", hex: "#ff4565", why: "No bank record fits." },
-  orphan: { label: "No payment", hex: "#5ccbff", why: "Bank record with no payment behind it." },
+  verified: { label: "Matched by reference", hex: "#e8efe9", why: "Both files carry the same reference id." },
+  forced: { label: "Matched, certain", hex: "#c8f23d", why: "Only one assignment works, so this match is certain." },
+  ambiguous: { label: "Matched, check needed", hex: "#b49cff", why: "Another equally good assignment exists, so a person should confirm this one." },
+  discrepancy: { label: "Amount differs", hex: "#ff6a2b", why: "Same shop and time, but the amount is different." },
+  conflict: { label: "Lost to another payment", hex: "#ff4565", why: "Bank records fit, but other payments already claimed them." },
+  missing: { label: "Not in the bank file", hex: "#ff4565", why: "No bank record fits this payment." },
+  orphan: { label: "Not in your payments", hex: "#5ccbff", why: "A bank record with no payment behind it." },
 };
 
 export const ORDER: Status[] = ["verified", "forced", "ambiguous", "discrepancy", "conflict", "missing", "orphan"];
