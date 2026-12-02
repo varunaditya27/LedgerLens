@@ -12,6 +12,12 @@ export function ButtonLink({ href, variant = "outline", children }: { href: stri
   );
 }
 
-export function Button({ variant = "outline", className = "", ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
-  return <button {...rest} className={`${cls(variant)} ${className}`} />;
+/** `loading` keeps the label, shows a spinner and blocks repeat clicks without looking disabled. */
+export function Button({ variant = "outline", loading = false, className = "", children, onClick, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; loading?: boolean }) {
+  return (
+    <button {...rest} className={`${cls(variant)} ${className}`} aria-busy={loading || undefined} onClick={loading ? undefined : onClick}>
+      <span className="spin" aria-hidden="true" />
+      {children}
+    </button>
+  );
 }
