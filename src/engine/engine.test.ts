@@ -162,3 +162,90 @@ describe("simulate and csv", () => {
     expect(() => toMinor("5e2")).toThrow();
   });
 });
+
+import { applyMapping, guessMapping, hopcroftKarp, networkTrace, parseAmount, parseTime, readTable } from "./index";
+
+describe("decisions", () => {
+  const twins = () => [[e("A", 500, 0), e("B", 500, 0)], [e("X", 500, 1), e("Y", 500, 2)]] as const;
+
+  it("a confirmed pair is fixed and the rest work around it", () => {
+    const [i, x] = twins();
+    const r = reconcile([...i], [...x], DEFAULT_RULES, "maximum", { decisions: [{ payment: "A", record: "Y", verdict: "confirm" }] });
+    expect(r.internal[0]).toMatchObject({ status: "confirmed", partner: 1 });
+    expect(r.internal[1]).toMatchObject({ status: "forced", partner: 0 });
+  });
+
+  it("a rejected pair is never used", () => {
+    const [i, x] = twins();
+    const r = reconcile([...i], [...x], DEFAULT_RULES, "maximum", { decisions: [{ payment: "A", record: "X", verdict: "reject" }] });
+    expect(r.internal[0].partner).toBe(1);
+    expect(r.internal[1].partner).toBe(0);
+    expect(r.counts.ambiguous).toBe(0);
+  });
+
+  it("ignores decisions about records that are not in the files", () => {
+    const [i, x] = twins();
+    const r = reconcile([...i], [...x], DEFAULT_RULES, "maximum", { decisions: [{ payment: "nope", record: "X", verdict: "confirm" }] });
+    expect(r.counts.ambiguous).toBe(2);
+  });
+});
+
+describe("tolerance", () => {
+  it("lets amounts differ by up to the tolerance, and no more", () => {
+    const rules = { ...DEFAULT_RULES, toleranceMinor: 200 };
+    expect(reconcile([e("A", 1000, 0)], [e("X", 900, 1)], rules).internal[0].status).toBe("forced");
+    expect(reconcile([e("A", 1000, 0)], [e("X", 700, 1)], rules).internal[0].status).not.toBe("forced");
+  });
+
+  it("indexed search still equals comparing every pair with a tolerance", () => {
+    const d = simulate({ seed: 4, n: 300, missingRate: 0.05, noRefRate: 1, repeatRate: 0.4, orphanRate: 0.05, mismatchRate: 0.3, windowMs: 180_000 });
+    const rules = { ...DEFAULT_RULES, toleranceMinor: 5000 };
+    expect(candidates(d.internal, d.external, rules)).toEqual(candidatesNaive(d.internal, d.external, rules));
+  });
+});
+
+describe("scale", () => {
+  it("Hopcroft-Karp finds the same maximum size as Edmonds-Karp", () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const { adj, nR } = randomGraph(seed);
+      expect(hopcroftKarp(adj, nR).size).toBe(maxMatching(adj, nR).size);
+    }
+    const d = simulate({ seed: 9, n: 3000, missingRate: 0.02, noRefRate: 1, repeatRate: 0.7, orphanRate: 0.01, mismatchRate: 0, windowMs: 180_000 });
+    const adj = candidates(d.internal, d.external, DEFAULT_RULES);
+    expect(hopcroftKarp(adj, d.external.length).size).toBe(maxMatching(adj, d.external.length).size);
+  });
+
+  it("the network trace ends at the same flow and has one frame per augmenting path", () => {
+    const adj = [[0, 1], [0], [2]];
+    const t = networkTrace(adj, 3);
+    expect(t.size).toBe(3);
+    expect(t.frames).toHaveLength(4);
+  });
+});
+
+describe("importing real exports", () => {
+  it("guesses columns from common bank header names", () => {
+    const m = guessMapping(["Txn ID", "UTR", "Txn Amount", "Value Date", "Narration", "Mode"]);
+    expect(m).toMatchObject({ id: 0, ref: 1, amount: 2, at: 3, merchant: 4, method: 5 });
+  });
+
+  it("reads rupee formats and both date styles, and treats a bare time as India time", () => {
+    expect(parseAmount("₹1,234.5")).toBe(123450);
+    expect(parseAmount("-500")).toBe(50000);
+    expect(() => parseAmount("five")).toThrow();
+    expect(parseTime("15/01/2026 09:30")).toBe(Date.parse("2026-01-15T09:30:00+05:30"));
+    expect(parseTime("2026-01-15 09:30:05")).toBe(Date.parse("2026-01-15T09:30:05+05:30"));
+    expect(parseTime("2026-01-15T04:00:00Z")).toBe(Date.parse("2026-01-15T04:00:00Z"));
+  });
+
+  it("reports unreadable rows without dropping the good ones", () => {
+    const t = readTable("id,amount,at\nA,500,2026-01-15 10:00\nB,oops,2026-01-15 10:01\nC,700,2026-01-15 10:02");
+    const { entries, errors } = applyMapping(t, guessMapping(t.headers), "P");
+    expect(entries.map((x) => x.id)).toEqual(["A", "C"]);
+    expect(errors[0]).toMatch(/row 3/);
+  });
+
+  it("rejects a file with no records", () => {
+    expect(() => readTable("id,amount,at")).toThrow(/at least one record/);
+  });
+});

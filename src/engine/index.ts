@@ -8,3 +8,6 @@ export * from "./simulate";
 export * from "./metrics";
 export * from "./csv";
 export * from "./rng";
+export * from "./hopcroft";
+export * from "./network";
+export * from "./table";

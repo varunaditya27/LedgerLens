@@ -1,7 +1,8 @@
 import { forcedPairs } from "./ambiguity";
 import { candidates } from "./candidates";
 import { greedyMatching, maxMatching, type Matching } from "./matching";
-import type { Entry, Row, Rules, Status } from "./types";
+import { hopcroftKarp } from "./hopcroft";
+import type { Decision, Entry, Row, Rules, Status } from "./types";
 
 export type Strategy = "maximum" | "greedy" | "reference";
 
@@ -15,7 +16,7 @@ export interface Result {
   ms: { candidates: number; matching: number; total: number };
 }
 
-const PAIRED: Status[] = ["verified", "forced", "ambiguous", "discrepancy"];
+const PAIRED: Status[] = ["confirmed", "verified", "forced", "ambiguous", "discrepancy"];
 export const isPaired = (s: Status) => PAIRED.includes(s);
 
 const blank = (n: number): Row[] =>
@@ -28,11 +29,19 @@ const blank = (n: number): Row[] =>
  *  3. Leftovers that agree on everything but the amount are paired as discrepancies.
  * "reference" stops after pass 1; "greedy" swaps the matcher in pass 2 for first-come-first-served.
  */
+export interface ReconcileOptions {
+  /** Rulings a person has made. Confirmed pairs are fixed first; rejected pairs are removed from the graph. */
+  decisions?: Decision[];
+  /** Hopcroft-Karp finds the same maximum faster on very large files. Edmonds-Karp is the traceable default. */
+  engine?: "flow" | "hk";
+}
+
 export function reconcile(
   internal: Entry[],
   external: Entry[],
   rules: Rules,
   strategy: Strategy = "maximum",
+  opts: ReconcileOptions = {},
 ): Result {
   const t0 = performance.now();
   const L = blank(internal.length);
@@ -54,6 +63,20 @@ export function reconcile(
     R[j] = { status, partner: i, candidates: [i] };
   });
 
+  const at = new Map(internal.map((e, i) => [e.id, i]));
+  const bt = new Map(external.map((e, j) => [e.id, j]));
+  const rejected = new Set<string>();
+  for (const d of opts.decisions ?? []) {
+    const i = at.get(d.payment);
+    const j = bt.get(d.record);
+    if (i === undefined || j === undefined) continue;
+    if (d.verdict === "reject") rejected.add(`${i}:${j}`);
+    else if (L[i].partner === -1 && R[j].partner === -1) {
+      L[i] = { status: "confirmed", partner: j, candidates: [j] };
+      R[j] = { status: "confirmed", partner: i, candidates: [i] };
+    }
+  }
+
   let candMs = 0;
   let matchMs = 0;
   if (strategy !== "reference") {
@@ -63,11 +86,11 @@ export function reconcile(
     const rs = ri.map((j) => external[j]);
 
     let t = performance.now();
-    const adj = candidates(ls, rs, rules);
+    const adj = candidates(ls, rs, rules).map((c, a) => c.filter((x) => !rejected.has(`${li[a]}:${ri[x]}`)));
     candMs = performance.now() - t;
 
     t = performance.now();
-    const m: Matching = strategy === "greedy" ? greedyMatching(adj, rs.length) : maxMatching(adj, rs.length);
+    const m: Matching = strategy === "greedy" ? greedyMatching(adj, rs.length) : opts.engine === "hk" ? hopcroftKarp(adj, rs.length) : maxMatching(adj, rs.length);
     const forced = strategy === "greedy" ? null : forcedPairs(adj, rs.length, m);
     matchMs = performance.now() - t;
 
@@ -101,7 +124,7 @@ export function reconcile(
   }
 
   const counts = Object.fromEntries(
-    ["verified", "forced", "ambiguous", "discrepancy", "conflict", "missing", "orphan"].map((s) => [s, 0]),
+    ["confirmed", "verified", "forced", "ambiguous", "discrepancy", "conflict", "missing", "orphan"].map((s) => [s, 0]),
   ) as Record<Status, number>;
   let matched = 0;
   for (const r of L) {

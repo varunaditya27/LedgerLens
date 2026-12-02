@@ -11,7 +11,7 @@ export function toMinor(text: string): number {
 
 export const fromMinor = (n: number) => `${Math.floor(n / 100)}.${String(n % 100).padStart(2, "0")}`;
 
-function splitLine(line: string): string[] {
+export function splitLine(line: string): string[] {
   const out: string[] = [];
   let cur = "";
   let quoted = false;

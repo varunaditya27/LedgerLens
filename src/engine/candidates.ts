@@ -5,10 +5,13 @@ export interface CandidateOptions {
   ignoreAmount?: boolean;
 }
 
+const near = (a: Entry, b: Entry, rules: Rules, o: CandidateOptions) =>
+  o.ignoreAmount || Math.abs(a.amount - b.amount) <= (rules.toleranceMinor ?? 0);
+
 function fits(a: Entry, b: Entry, rules: Rules, o: CandidateOptions): boolean {
   const delay = b.at - a.at;
   return (
-    (o.ignoreAmount || a.amount === b.amount) &&
+    near(a, b, rules, o) &&
     a.currency === b.currency &&
     a.merchant === b.merchant &&
     a.method === b.method &&
@@ -31,8 +34,9 @@ export function candidatesNaive(
   });
 }
 
-const key = (e: Entry, o: CandidateOptions) =>
-  `${o.ignoreAmount ? "" : e.amount}|${e.currency}|${e.merchant}|${e.method}`;
+/** With a tolerance the amount cannot be part of the bucket key; it is checked inside the bucket instead. */
+const key = (e: Entry, rules: Rules, o: CandidateOptions) =>
+  `${o.ignoreAmount || rules.toleranceMinor ? "" : e.amount}|${e.currency}|${e.merchant}|${e.method}`;
 
 /**
  * Bucket the right side by (amount, currency, merchant, method), sort each bucket by time,
@@ -47,7 +51,7 @@ export function candidates(
 ): number[][] {
   const buckets = new Map<string, number[]>();
   right.forEach((b, j) => {
-    const k = key(b, o);
+    const k = key(b, rules, o);
     const list = buckets.get(k);
     if (list) list.push(j);
     else buckets.set(k, [j]);
@@ -55,7 +59,7 @@ export function candidates(
   for (const list of buckets.values()) list.sort((x, y) => right[x].at - right[y].at);
 
   return left.map((a) => {
-    const list = buckets.get(key(a, o));
+    const list = buckets.get(key(a, rules, o));
     if (!list) return [];
     let lo = 0;
     let hi = list.length;
@@ -66,7 +70,7 @@ export function candidates(
     }
     const out: number[] = [];
     for (let p = lo; p < list.length && right[list[p]].at - a.at <= rules.windowMs; p++) {
-      out.push(list[p]);
+      if (near(a, right[list[p]], rules, o)) out.push(list[p]);
     }
     return out.sort((x, y) => x - y);
   });
