@@ -1,99 +1,370 @@
+/* Hallmark · shape: Pinned film · genre: atmospheric · theme: custom · job: try · idea: "Greedy matching loses money; maximum matching finds the swap that saves it." · vibe: "ledger-green night, one lime swap"
+ * paper: oklch(14% 0.01 170) · accent: oklch(90% 0.19 125) · display: Big Shoulders · body: IBM Plex Sans · hero: strands drawn across the right half, headline on the left · nav: wordmark and three links · footer: a cropped wordmark over the links · imagery: the product, drawn live · signature: two strands that swap while you scroll
+ * axes: dark/condensed/lime · posture: stage · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: E, the scrubbed scene is unpinned below 60rem so narrow screens read as a plain sequence */
 @import "tailwindcss";
+@import "./tokens.css";
+@import "./base.css" layer(base);
 
-@theme static {
-  --color-ink: #0b100f;
-  --color-panel: #121a18;
-  --color-rule: #24302c;
-  --color-paper: #e8efe9;
-  --color-dim: #8a9a93;
-  --color-lime: #c8f23d;
-  --color-flame: #ff6a2b;
-  --color-violet: #b49cff;
-  --color-alarm: #ff4565;
-  --color-sky: #5ccbff;
-  --font-display: var(--f-display), "Arial Narrow", Impact, sans-serif;
-  --font-mono: var(--f-mono), ui-monospace, monospace;
-  --font-sans: var(--f-sans), system-ui, sans-serif;
+/* Design system components. Rules for each live in docs/design-system.md. */
+@layer components {
+  .label {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+    letter-spacing: 0;
+  }
+  .figure {
+    font-family: var(--font-figure);
+    font-variant-numeric: tabular-nums;
+  }
+  .numeral {
+    font-family: var(--font-display);
+    font-weight: 900;
+    line-height: 0.82;
+    letter-spacing: var(--tracking-display);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .btn {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--space-lg);
+    border: 1px solid var(--color-ink);
+    color: var(--color-ink);
+    background: transparent;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    overflow: hidden;
+    transition: color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+  }
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-accent);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform var(--dur-long) var(--ease-out);
+  }
+  .btn:hover:not(:disabled)::before,
+  .btn[aria-pressed="true"]::before {
+    transform: scaleY(1);
+  }
+  .btn:hover:not(:disabled),
+  .btn[aria-pressed="true"] {
+    color: var(--color-accent-ink);
+    border-color: var(--color-accent);
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .btn:disabled {
+    background: var(--color-paper-3);
+    border-color: var(--color-rule);
+    color: var(--color-muted);
+    cursor: not-allowed;
+  }
+  .btn:disabled::before {
+    display: none;
+  }
+  .btn--solid {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  .btn--solid::before {
+    background: var(--color-ink);
+  }
+  .btn--solid:hover:not(:disabled) {
+    border-color: var(--color-ink);
+  }
+  .btn--small {
+    padding: var(--space-xs) var(--space-md);
+    border-color: var(--color-rule);
+  }
+
+  .surface {
+    background: var(--color-paper-2);
+    border: 1px solid var(--color-rule);
+  }
+  .bands > :nth-child(odd) {
+    background: color-mix(in oklab, var(--color-paper-2) 80%, transparent);
+  }
+
+  /* Reveals. Content is visible without scripting; with it, items wait for .in. */
+  .reveal {
+    transition: opacity var(--dur-long) var(--ease-out) calc(var(--i, 0) * 70ms), transform 900ms var(--ease-out) calc(var(--i, 0) * 70ms);
+  }
+  .js .reveal:not(.in) {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  .js .split:not(.in) .split-word {
+    transform: translateY(112%);
+  }
+  .split-mask {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: 0.06em;
+    margin-bottom: -0.06em;
+  }
+  .split-word {
+    display: inline-block;
+    transition: transform 1000ms var(--ease-out) calc(var(--i, 0) * 55ms);
+  }
+
+  .strand-flow {
+    stroke-dasharray: 6 6;
+    animation: strand-flow 0.9s linear infinite;
+  }
 }
 
-html {
-  background: var(--color-ink);
-  color: var(--color-paper);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-}
-
-body {
-  min-height: 100vh;
-}
-
-::selection {
-  background: var(--color-lime);
-  color: var(--color-ink);
-}
-
-/* Green-bar printout banding: the ground of every list. */
-.bands > :nth-child(odd) {
-  background: color-mix(in srgb, var(--color-panel) 70%, transparent);
-}
-
-.num {
-  font-family: var(--font-display);
-  font-weight: 900;
-  line-height: 0.82;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
-.mono {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-.btn {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  padding: 0.55rem 0.9rem;
-  border: 1px solid var(--color-rule);
-  color: var(--color-paper);
-  background: var(--color-panel);
-  cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
-}
-.btn:hover:not(:disabled) {
-  border-color: var(--color-lime);
-}
-.btn:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-.btn[aria-pressed="true"],
-.btn-solid {
-  background: var(--color-lime);
-  color: var(--color-ink);
-  border-color: var(--color-lime);
-}
-
-:focus-visible {
-  outline: 2px solid var(--color-lime);
-  outline-offset: 2px;
-}
-
-@keyframes flow {
+@keyframes strand-flow {
   to {
     stroke-dashoffset: -24;
   }
 }
-.flowing {
-  stroke-dasharray: 6 6;
-  animation: flow 0.9s linear infinite;
+
+html {
+  background: var(--color-paper);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .flowing {
-    animation: none;
+@keyframes strand-draw {
+  from {
+    stroke-dashoffset: 1;
   }
-  * {
-    transition-duration: 0s !important;
+  to {
+    stroke-dashoffset: 0;
   }
+}
+.strand-draw {
+  stroke-dasharray: 1;
+  animation: strand-draw 900ms var(--ease-out) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes twin-swap {
+  0%, 42% {
+    opacity: 1;
+  }
+  50%, 92% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.twin-a {
+  animation: twin-swap 5s var(--ease-in-out) infinite;
+}
+.twin-b {
+  animation: twin-swap 5s var(--ease-in-out) infinite;
+  animation-delay: -2.5s;
+}
+
+.room::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-accent);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform var(--dur-long) var(--ease-out);
+}
+.room:hover::before,
+.room:focus-visible::before {
+  transform: scaleY(1);
+}
+.room:hover,
+.room:focus-visible {
+  color: var(--color-accent-ink);
+}
+@keyframes room-swap {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.15;
+  }
+}
+.room-swap-a {
+  animation: room-swap 3s var(--ease-in-out) infinite;
+}
+.room-swap-b {
+  animation: room-swap 3s var(--ease-in-out) infinite;
+  animation-delay: -1.5s;
+}
+@keyframes room-px {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+.room-px {
+  animation: room-px 2.6s var(--ease-in-out) infinite;
+}
+@keyframes room-draw {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  60%, 100% {
+    stroke-dashoffset: 0;
+  }
+}
+.room-draw {
+  stroke-dasharray: 1;
+  animation: room-draw 3.4s var(--ease-out) infinite;
+}
+
+/* Segmented switch: one lime block slides under the active label. */
+.seg {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  border: 1px solid var(--color-rule);
+  background: var(--color-paper-2);
+}
+.seg::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% / var(--n));
+  z-index: -1;
+  background: var(--color-accent);
+  transform: translateX(calc(var(--i) * 100%));
+  transition: transform var(--dur-long) var(--ease-out);
+}
+.seg > button {
+  padding: var(--space-sm) var(--space-md);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-ink-2);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--dur-short) var(--ease-out);
+}
+.seg > button[aria-pressed="true"] {
+  color: var(--color-accent-ink);
+}
+.seg > button:hover:not([aria-pressed="true"]) {
+  color: var(--color-ink);
+}
+
+/* Slider: a ruler with a square lime stop. --p is the fill, set from the value. */
+.range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+}
+.range::-webkit-slider-runnable-track {
+  height: 10px;
+  background:
+    linear-gradient(var(--color-accent), var(--color-accent)) 0 50% / var(--p, 0%) 2px no-repeat,
+    repeating-linear-gradient(90deg, var(--color-muted) 0 1px, transparent 1px 10%) 0 100% / 100% 6px no-repeat,
+    linear-gradient(var(--color-rule), var(--color-rule)) 0 50% / 100% 2px no-repeat;
+}
+.range::-moz-range-track {
+  height: 10px;
+  background: linear-gradient(var(--color-rule), var(--color-rule)) 0 50% / 100% 2px no-repeat;
+}
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 28px;
+  margin-top: calc(var(--space-xs) * -1);
+  background: var(--color-accent);
+  border: 0;
+  transition: transform var(--dur-short) var(--ease-out);
+}
+.range::-moz-range-thumb {
+  width: 16px;
+  height: 28px;
+  background: var(--color-accent);
+  border: 0;
+  border-radius: 0;
+}
+.range:hover::-webkit-slider-thumb,
+.range:active::-webkit-slider-thumb {
+  transform: scaleY(1.25);
+}
+
+/* Cursor ring: the outer box follows the pointer, the inner ring scales over anything pressable. */
+.ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-tooltip);
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.ring > i {
+  position: absolute;
+  inset: -16px;
+  border: 1px solid var(--color-accent);
+  border-radius: 50%;
+  mix-blend-mode: difference;
+  opacity: 0;
+  transition: transform var(--dur-long) var(--ease-out), opacity var(--dur-short);
+}
+.ring[data-on="true"] > i {
+  opacity: 1;
+}
+.ring[data-hot="true"] > i {
+  transform: scale(2);
+  background: color-mix(in oklab, var(--color-accent) 25%, transparent);
+}
+@media (pointer: coarse) {
+  .ring {
+    display: none;
+  }
+}
+
+/* Tickets: the inspector reads like a torn slip, with a notch on each side. */
+.ticket {
+  position: relative;
+  background: var(--color-paper-2);
+  border-top: 3px solid var(--state, var(--color-accent));
+  --notch: radial-gradient(circle at 0 var(--cut, 5.5rem), transparent 9px, var(--color-ink) 9.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% var(--cut, 5.5rem), transparent 9px, var(--color-ink) 9.5px) right / 51% 100% no-repeat;
+  -webkit-mask: var(--notch);
+  mask: var(--notch);
+}
+
+@keyframes rise-in-fade {
+  from {
+    opacity: 0;
+  }
+}
+.rise-in {
+  animation: rise-in-fade 1400ms var(--ease-out) 900ms both;
+}
+
+/* Unlayered on purpose: beats Tailwind's own .container so the token sets the measure. */
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
 }
