@@ -22,15 +22,22 @@ export function Reveal({
   );
 }
 
-/** A headline whose words rise out of a mask, one after another. */
+/** A headline whose words rise out of a mask. Wrap words in { } to highlight them in lime. */
 export function Split({ as: Tag = "h2", text, className = "" }: { as?: ElementType; text: string; className?: string }) {
   const ref = useIn<HTMLElement>(0.3);
+  const words: { w: string; lit: boolean; closes: boolean }[] = [];
+  for (const raw of text.split(" ")) {
+    const open = raw.startsWith("{");
+    const prev = words[words.length - 1];
+    const on = open || (!!prev && prev.lit && !prev.closes);
+    words.push({ w: raw.replace(/[{}]/g, ""), lit: on, closes: raw.endsWith("}") });
+  }
   return (
-    <Tag ref={ref} className={`split ${className}`} aria-label={text}>
-      {text.split(" ").map((w, i) => (
+    <Tag ref={ref} className={`split ${className}`} aria-label={text.replace(/[{}]/g, "")}>
+      {words.map(({ w, lit: on }, i) => (
         <span key={i} aria-hidden="true">
           <span className="split-mask">
-            <span className="split-word" style={{ "--i": i } as CSSProperties}>
+            <span className={`split-word ${on ? "hl" : ""}`} style={{ "--i": i } as CSSProperties}>
               {w}
             </span>
           </span>

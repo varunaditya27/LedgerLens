@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { Big_Shoulders, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { Big_Shoulders, Caveat, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { Footer } from "@/components/footer";
-import { Cursor } from "@/components/motion/cursor";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { Nav } from "@/components/nav";
 import "./globals.css";
 
 const display = Big_Shoulders({ variable: "--f-display", subsets: ["latin"], weight: ["700", "800", "900"] });
 const body = IBM_Plex_Sans({ variable: "--f-body", subsets: ["latin"], weight: ["400", "500", "600"] });
+const hand = Caveat({ variable: "--f-hand", subsets: ["latin"], weight: ["600"] });
 const figure = IBM_Plex_Mono({ variable: "--f-figure", subsets: ["latin"], weight: ["400", "500"] });
 
 export const metadata: Metadata = {
@@ -18,11 +18,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${display.variable} ${body.variable} ${figure.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${display.variable} ${body.variable} ${figure.variable} ${hand.variable}`}>
       <body>
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
         <SmoothScroll />
-        <Cursor />
         <Nav />
         {children}
         <Footer />

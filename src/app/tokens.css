@@ -24,6 +24,14 @@
   --color-muted: #8a9a93;
   --color-rule: #24302c;
   --color-ghost: #5b6b64;
+  --color-slip: #eef1ea;
+  --color-slip-ink: #0b100f;
+  --color-slip-muted: #566660;
+  --color-slip-rule: #cfd6cc;
+  --color-slip-ink-2: #2d3b36;
+  --color-slip-2: #e3e8df;
+  --color-slip-3: #d7ded3;
+  --color-pen: #1c7a3d;
   --color-accent: #c8f23d;
   --color-matched: #c8f23d;
   --color-rerouted: #ff6a2b;
@@ -35,6 +43,7 @@
   --font-display: var(--f-display), "Arial Narrow", Impact, sans-serif;
   --font-body: var(--f-body), ui-sans-serif, system-ui, sans-serif;
   --font-figure: var(--f-figure), ui-monospace, monospace;
+  --font-hand: var(--f-hand), cursive;
   --font-outlier: var(--font-figure);
   --radius-card: 0px;
   --radius-pill: 999px;
@@ -42,6 +51,7 @@
   --tracking-display: -0.02em;
   --text-numeral: clamp(7rem, 17vw, 17rem);
   --text-hero: clamp(3.75rem, 9.5vw, 9.5rem);
+  --text-headline: clamp(3.25rem, 6.6vw, 7rem);
 }
 :root {
   --space-3xs: 2px;
