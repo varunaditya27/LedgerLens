@@ -28,7 +28,7 @@ export function Workbench() {
 
   const info = (s: Status) =>
     s === "forced" && strategy === "greedy"
-      ? { label: "Taken", hex: "#8a9a93", why: "First free record wins. Never checked for alternatives." }
+      ? { label: "Taken, unchecked", hex: "#8a9a93", why: "Greedy took the first free record and never checked for a better assignment." }
       : STATUS[s];
 
   const fromFiles = !!(files.internal && files.external);
@@ -83,11 +83,12 @@ export function Workbench() {
     <main className="pt-28">
       <section className="container grid gap-10 lg:grid-cols-[1fr_22rem] lg:gap-16">
         <div>
+          <h1 className="mb-4 text-[length:var(--text-title)] text-ink-2">Payments matched to a bank record</h1>
           <p className="numeral text-[length:var(--text-numeral)]" aria-live="polite">
             {result.matched.toLocaleString("en-IN")}
           </p>
           <p className="mt-6 text-[length:var(--text-title)] text-ink-2">
-            of {internal.length.toLocaleString("en-IN")} payments paired in <span className="figure text-ink" suppressHydrationWarning>{result.ms.total.toFixed(0)} ms</span>
+            of {internal.length.toLocaleString("en-IN")} payments matched in <span className="figure text-ink" suppressHydrationWarning>{result.ms.total.toFixed(0)} ms</span>
           </p>
           {truth && (
             <p className="mt-2 text-ink-2">
@@ -97,7 +98,7 @@ export function Workbench() {
           )}
         </div>
 
-        <aside className="surface space-y-5 border-l-4 border-l-accent p-6">
+        <aside className="slip space-y-6 px-7 pt-7 lg:-rotate-1">
           <Segmented
             label="Matching method"
             value={strategy}
@@ -109,23 +110,23 @@ export function Workbench() {
           ) : (
             <>
               <Segmented label="Payments in the day" value={n} options={[{ id: "500", label: "500" }, { id: "2000", label: "2,000" }, { id: "10000", label: "10,000" }]} onChange={setN} />
-              <Range label="Lookalike payments" value={repeat} max={0.8} onChange={setRepeat} />
-              <Range label="References lost" value={noRef} max={1} onChange={setNoRef} />
-              <Range label="Bank records missing" value={missing} max={0.2} onChange={setMissing} />
-              <Button className="w-full" onClick={() => setSeed((s) => s + 1)}>New day</Button>
+              <Range label="Payments that look alike" value={repeat} max={0.8} onChange={setRepeat} />
+              <Range label="Payments missing a reference" value={noRef} max={1} onChange={setNoRef} />
+              <Range label="Bank records that never arrived" value={missing} max={0.2} onChange={setMissing} />
+              <Button className="w-full" onClick={() => setSeed((s) => s + 1)}>Generate another day</Button>
             </>
           )}
-          <div className="grid grid-cols-2 gap-2 border-t border-rule pt-5">
+          <div className="grid grid-cols-2 gap-3 border-t-2 border-dashed border-rule pt-6">
             {(["internal", "external"] as const).map((side) => (
               <span key={side}>
                 <input ref={(el) => void (input.current[side] = el)} type="file" accept=".csv,text/csv" hidden onChange={(e) => load(side, e.target.files?.[0])} />
-                <Button variant="small" className="w-full justify-center" onClick={() => input.current[side]?.click()}>
-                  {side === "internal" ? "Payments file" : "Bank file"}
+                <Button variant="small" className="w-full justify-center text-center" onClick={() => input.current[side]?.click()}>
+                  {side === "internal" ? "Upload payments CSV" : "Upload bank CSV"}
                 </Button>
               </span>
             ))}
-            <Button variant="small" className="justify-center" onClick={() => { download("payments.csv", toCsv(sample.internal)); download("bank.csv", toCsv(sample.external)); }}>Sample files</Button>
-            <Button variant="small" className="justify-center" onClick={() => download("reconciliation.csv", resultCsv(internal, external, result.internal))}>Export result</Button>
+            <Button variant="small" className="justify-center" onClick={() => { download("payments.csv", toCsv(sample.internal)); download("bank.csv", toCsv(sample.external)); }}>Download sample CSVs</Button>
+            <Button variant="small" className="justify-center" onClick={() => download("reconciliation.csv", resultCsv(internal, external, result.internal))}>Download results</Button>
           </div>
           {error && <p className="text-sm text-lost" role="alert">{error}</p>}
         </aside>
@@ -169,7 +170,7 @@ export function Workbench() {
 
       <section className="container mt-10 grid gap-10 lg:grid-cols-[3fr_2fr] lg:gap-16">
         <div>
-          <h2 className="mb-4 text-[length:var(--text-section)] font-extrabold uppercase leading-none">{active ? "Selected outcomes" : "Needs a person"}</h2>
+          <h2 className="mb-4 text-[length:var(--text-section)] font-extrabold uppercase leading-none">{active ? "Selected results" : "Check these by hand"}</h2>
           <div className="bands max-h-[30rem] overflow-y-auto border-y border-rule">
             {listed.slice(0, 200).map((r) => {
               const e = entryOf(r);
@@ -189,12 +190,12 @@ export function Workbench() {
           {listed.length > 200 && <p className="label mt-2">{(listed.length - 200).toLocaleString("en-IN")} more not shown</p>}
         </div>
 
-        <div className="ticket min-h-72 p-7" style={{ "--state": detailRow ? info(detailRow.status).hex : "var(--color-rule)" } as React.CSSProperties}>
+        <div className="slip min-h-72 px-7 pt-8 lg:rotate-1" style={{ borderTop: `8px solid ${detailRow ? info(detailRow.status).hex : "var(--color-rule)"}` }}>
           {detail && detailRow ? (
             <div className="space-y-5">
               <p className="numeral text-7xl">{detail.id}</p>
               <dl className="figure space-y-2 text-sm">
-                {[["Amount", money(detail.amount)], ["Time", clock(detail.at)], ["Shop", detail.merchant], ["Method", detail.method]].map(([k, v]) => (
+                {[["Amount", money(detail.amount)], ["Time", clock(detail.at)], ["Shop", detail.merchant], ["Paid by", detail.method]].map(([k, v]) => (
                   <div key={k} className="flex items-baseline gap-3">
                     <dt className="text-muted">{k}</dt>
                     <span className="flex-1 translate-y-[-3px] border-b border-dotted border-rule" aria-hidden="true" />
@@ -205,14 +206,14 @@ export function Workbench() {
               <p className="text-sm" style={{ color: info(detailRow.status).hex }}>{info(detailRow.status).why}</p>
               {detailRow.partner !== -1 && (
                 <p className="text-sm text-ink-2">
-                  Paired with{" "}
+                  Matched with{" "}
                   <button className="figure text-ink underline decoration-accent underline-offset-4" onClick={() => jump(detailRow.partner)}>{other[detailRow.partner].id}</button>
                   {" "}at <span className="figure">{clock(other[detailRow.partner].at)}</span>
                 </p>
               )}
               {detailRow.candidates.filter((c) => c !== detailRow.partner).length > 0 && (
                 <div className="text-sm">
-                  <p className="text-ink-2">{detailRow.partner === -1 ? "Could pair with" : "Also fits"}</p>
+                  <p className="text-ink-2">{detailRow.partner === -1 ? "Could match" : "Also fits"}</p>
                   <ul className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
                     {detailRow.candidates.filter((c) => c !== detailRow.partner).slice(0, 6).map((c) => (
                       <li key={c}>
@@ -224,7 +225,7 @@ export function Workbench() {
               )}
             </div>
           ) : (
-            <p className="text-ink-2">Pick a square or a row to read its slip.</p>
+            <p className="text-ink-2">Click a square above or a row on the left to see why it was matched, or not.</p>
           )}
         </div>
       </section>

@@ -73,11 +73,11 @@ export function Lab() {
     { name: "All pairs", color: "var(--color-unsure)", points: sweep.map((r) => [r.x, r.precision]) },
   ];
   const cost: Series[] = [
-    { name: "Compare all", color: "var(--color-lost)", points: scale.map((r) => [r.n, Math.max(r.naive, 0.1)]) },
+    { name: "Every pair", color: "var(--color-lost)", points: scale.map((r) => [r.n, Math.max(r.naive, 0.1)]) },
     { name: "Matching", color: "var(--color-rerouted)", points: scale.map((r) => [r.n, Math.max(r.matching, 0.1)]) },
     { name: "Indexed", color: "var(--color-matched)", points: scale.map((r) => [r.n, Math.max(r.indexed, 0.1)]) },
   ];
-  const headingCls = "text-[length:var(--text-section)] font-extrabold uppercase leading-[0.9] tracking-[var(--tracking-display)]";
+  const headingCls = "max-w-[22ch] text-[length:var(--text-section)] font-extrabold uppercase leading-[0.92] tracking-[var(--tracking-display)]";
 
   return (
     <main className="pt-28">
@@ -89,43 +89,43 @@ export function Lab() {
           </p>
           <p className="mt-6 max-w-[46ch] text-[length:var(--text-title)] text-ink-2">
             {hardest
-              ? `more true pairs found than greedy, at ${pct(hardest.x, 0)} lookalike payments. Every reference lost, averaged over three days, measured in this browser.`
-              : "Running the experiments in this browser."}
+              ? `more true pairs found than greedy matching, when ${pct(hardest.x, 0)} of payments look alike. Averaged over three simulated days with every reference id removed, measured in this browser.`
+              : "Running the experiments in your browser."}
           </p>
         </div>
         <Button variant="solid" onClick={run} disabled={running}>{running ? "Running" : "Run again"}</Button>
       </section>
 
       <section className="container mt-20">
-        <h2 className={headingCls}>True pairs found</h2>
+        <h2 className={headingCls}>How many true pairs each method finds</h2>
         <div className="mt-8">
-          <Chart series={recall} gap={["Maximum", "Greedy"]} xLabel="Lookalike payments" xFormat={(v) => pct(v, 0)} yFormat={(v) => pct(v, 0)} />
+          <Chart series={recall} gap={["Maximum", "Greedy"]} xLabel="Share of payments that look alike" xFormat={(v) => pct(v, 0)} yFormat={(v) => pct(v, 0)} />
         </div>
       </section>
 
       <section className="container mt-[var(--section-gap-s)] grid gap-14 lg:grid-cols-[7fr_5fr] lg:gap-20">
         <div>
-          <h2 className={headingCls}>Pairs that are right</h2>
+          <h2 className={headingCls}>How often a pair is right</h2>
           <div className="mt-8">
-            <Chart series={trust} xLabel="Lookalike payments" xFormat={(v) => pct(v, 0)} yFormat={(v) => pct(v, 0)} w={760} h={380} />
+            <Chart series={trust} xLabel="Share of payments that look alike" xFormat={(v) => pct(v, 0)} yFormat={(v) => pct(v, 0)} w={760} h={380} />
           </div>
         </div>
         {hardest && (
           <dl className="grid content-center gap-12">
             <div>
               <dd className="numeral text-[clamp(5rem,9vw,9rem)]">{pct(Math.min(...sweep.map((r) => r.certain)), 1)}</dd>
-              <dt className="mt-3 max-w-[26ch] text-ink-2">lowest accuracy among certain pairs, at any difficulty</dt>
+              <dt className="mt-3 max-w-[26ch] text-ink-2">of the pairs marked certain were right, in the worst case</dt>
             </div>
             <div>
               <dd className="numeral text-[clamp(5rem,9vw,9rem)] text-unsure">{pct(hardest.flagged, 0)}</dd>
-              <dt className="mt-3 max-w-[26ch] text-ink-2">of pairs sent to a person at {pct(hardest.x, 0)} lookalikes</dt>
+              <dt className="mt-3 max-w-[26ch] text-ink-2">of pairs handed to a person for a check, when {pct(hardest.x, 0)} of payments look alike</dt>
             </div>
           </dl>
         )}
       </section>
 
       <section className="container mt-[var(--section-gap-s)] lg:ml-auto lg:max-w-[calc(var(--container)*0.62)]">
-        <h2 className={headingCls}>Time to match</h2>
+        <h2 className={headingCls}>How long matching takes</h2>
         <div className="mt-8">
           <Chart series={cost} xLabel="Payments" xFormat={(v) => (v >= 1000 ? `${v / 1000}k` : String(v))} yFormat={(v) => `${v} ms`} logX logY w={800} h={400} />
         </div>

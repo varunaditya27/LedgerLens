@@ -63,7 +63,8 @@ export function Stage() {
     <main className="relative isolate min-h-[100svh] overflow-hidden pt-24">
       <div className="container grid min-h-[calc(100svh-6rem)] gap-10 pb-10 lg:grid-cols-[5fr_7fr] lg:gap-16">
         <section className="flex flex-col justify-between gap-10">
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="space-y-6">
+            <h1 className="max-w-[14ch] text-[length:var(--text-section)] font-extrabold uppercase leading-[0.92] tracking-[var(--tracking-display)]">Same payments, <span className="hl in">two methods</span></h1>
             <Segmented
               label="Matching method"
               value={mode}
@@ -80,13 +81,13 @@ export function Stage() {
           <div>
             <p className="numeral text-[length:var(--text-numeral)] transition-colors duration-[var(--dur-long)]" style={{ color: final ? (full ? "var(--color-matched)" : "var(--color-lost)") : "var(--color-ink)" }} aria-live="polite">
               {frame.size}
-              <span className="text-muted" style={{ fontSize: "0.4em", marginLeft: "0.1em" }}>of {c.left.length}</span>
+              <span className="whitespace-nowrap text-muted" style={{ fontSize: "0.26em", marginLeft: "0.14em" }}>of {c.left.length} matched</span>
             </p>
-            <p key={`${mode}${step}${seed}`} className="figure mt-8 min-h-14 max-w-[30ch] animate-[rise_500ms_var(--ease-out)_both] text-[length:var(--text-lg)]">
+            <p key={`${mode}${step}${seed}`} className="hand mt-6 min-h-[3.2em] max-w-[22ch] animate-[rise_500ms_var(--ease-out)_both] text-[length:var(--text-2xl)] leading-tight text-accent">
               {frame.caption}
             </p>
             <p className="figure mt-2 h-6 text-sm transition-opacity duration-[var(--dur-long)]" style={{ color: unreconciled ? "var(--color-lost)" : "var(--color-matched)", opacity: final ? 1 : 0 }}>
-              {money(unreconciled)} unreconciled
+              {unreconciled ? `${money(unreconciled)} looks unpaid, but it is not` : "Every payment accounted for"}
             </p>
           </div>
 
@@ -107,7 +108,7 @@ export function Stage() {
                 onChange={(v) => restart(v === "pitch" ? null : 1)}
               />
               {seed !== null && (
-                <Button variant="small" aria-label="New puzzle" onClick={() => restart(seed + 1)}><Shuffle /></Button>
+                <Button variant="small" aria-label="Generate another six-payment puzzle" onClick={() => restart(seed + 1)}><Shuffle /></Button>
               )}
             </div>
           </div>
