@@ -108,13 +108,44 @@ export function PixelField({
     return col >= 0 && col < cols && i >= 0 && i < cells.length ? i : null;
   };
 
+  const onKey = (e: React.KeyboardEvent) => {
+    const here = hover.current ?? selected ?? -1;
+    const jump: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols, PageDown: cols * 8, PageUp: -cols * 8 };
+    let next: number | null = null;
+    if (e.key in jump) next = Math.min(cells.length - 1, Math.max(0, here + jump[e.key]));
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = cells.length - 1;
+    else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (here >= 0) onPick(here);
+      return;
+    } else if (e.key === "Escape") {
+      hover.current = null;
+      onHover(null);
+      paint(performance.now() + 1e6);
+      return;
+    }
+    if (next === null) return;
+    e.preventDefault();
+    hover.current = next;
+    onHover(next);
+    paint(performance.now() + 1e6);
+  };
+
   return (
-    <div ref={wrap} className="w-full">
+    <div
+      ref={wrap}
+      className="w-full"
+      tabIndex={0}
+      role="application"
+      aria-roledescription="grid of records"
+      aria-label="Records, one square each. Use the arrow keys to move, Enter to open one."
+      onKeyDown={onKey}
+    >
       <canvas
         ref={canvas}
         style={{ width, height, display: "block" }}
-        role="img"
-        aria-label={`${cells.length} records, one square each, coloured by outcome. The list below has the same records as text.`}
+        aria-hidden="true"
         onMouseMove={(e) => {
           const i = at(e);
           if (i !== hover.current) {

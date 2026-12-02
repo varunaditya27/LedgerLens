@@ -112,7 +112,7 @@ export function reconcile(
     if (strategy === "maximum") {
       const lm = li.filter((i) => L[i].partner === -1 && L[i].status === "missing");
       const rm = ri.filter((j) => R[j].partner === -1);
-      const loose = candidates(lm.map((i) => internal[i]), rm.map((j) => external[j]), rules, { ignoreAmount: true });
+      const loose = candidates(lm.map((i) => internal[i]), rm.map((j) => external[j]), rules, { ignoreAmount: true }).map((c, a) => c.filter((x) => !rejected.has(`${lm[a]}:${rm[x]}`)));
       const m2 = maxMatching(loose, rm.length);
       loose.forEach((_, a) => {
         const v = m2.matchL[a];
