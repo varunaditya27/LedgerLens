@@ -102,7 +102,7 @@ export function Lab() {
   const headingCls = "max-w-[22ch] text-[length:var(--text-section)] font-extrabold uppercase leading-[0.92] tracking-[var(--tracking-display)]";
 
   return (
-    <main id="main" className="pt-28">
+    <main id="main" className="pt-40">
       <section className="container flex flex-wrap items-end justify-between gap-8">
         <div>
           <p className={`numeral text-[length:var(--text-numeral)] text-matched transition-opacity duration-[var(--dur-long)] ${running ? "pulse" : ""}`} style={{ opacity: hardest ? 1 : 0.25 }} aria-live="polite">
@@ -115,7 +115,7 @@ export function Lab() {
               : "Running the experiments in your browser."}
           </p>
         </div>
-        <Button variant="solid" onClick={run} loading={running}>{running ? "Measuring" : "Run again"}</Button>
+        <Button variant="solid" className="mb-6" onClick={run} loading={running}>{running ? "Measuring" : "Run again"}</Button>
       </section>
 
       {running && (
