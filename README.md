@@ -19,7 +19,7 @@ LedgerLens treats the whole file as one puzzle. It finds the largest set of one-
 ## Principles
 
 - The algorithm is written from scratch and tested against exhaustive search. No matching library.
-- A person has the last word: confirm or reject any match and the rest re-solves around it.
+- A person has the last word: confirm or reject any match and the rest re-solves around it. On a laptop the whole review runs from the keyboard: J and K move, C confirms, X rejects, Ctrl+K jumps to any page.
 - Money is whole paise, never a float.
 - A maximum number of matches is not the same as correct matches, so ambiguous pairs are flagged, not hidden.
 - Every number comes from the engine, computed live in the browser or when the site is built. Nothing is typed in by hand.

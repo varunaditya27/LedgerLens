@@ -109,6 +109,35 @@ test.describe("report and presenter mode", () => {
   });
 });
 
+test.describe("laptop extras", () => {
+  test.skip(({ isMobile }) => isMobile, "needs a keyboard");
+
+  test("the keyboard reviews matches and the stamp lands", async ({ page }) => {
+    await page.goto("/workbench");
+    await page.getByText(/of 2,000 payments matched/).waitFor();
+    await page.keyboard.press("j");
+    while (!(await page.getByRole("button", { name: "Confirm this match" }).count())) await page.keyboard.press("j");
+    await page.keyboard.press("c");
+    await expect(page.getByText("CONFIRMED", { exact: true })).toBeVisible();
+    await expect(page.getByText(/You have made 1 decision/)).toBeVisible();
+  });
+
+  test("Ctrl+K opens the palette and jumps to a page", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Control+k");
+    await page.getByLabel("Search pages").fill("rep");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/report/);
+  });
+
+  test("the report has a contents rail that follows the reading", async ({ page }) => {
+    await page.goto("/report");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    await page.getByRole("navigation", { name: "Contents" }).getByRole("link", { name: /Scale/ }).click();
+    await expect(page.getByRole("navigation", { name: "Contents" }).getByRole("link", { name: /Scale/ })).toHaveAttribute("aria-current", "location");
+  });
+});
+
 test("an unknown address gets the designed not-found page", async ({ page }) => {
   const res = await page.goto("/nowhere");
   expect(res?.status()).toBe(404);
