@@ -8,7 +8,7 @@ export interface Series {
   points: [number, number][];
 }
 
-const M = { l: 58, r: 132, t: 20, b: 46 };
+const M = { l: 74, r: 132, t: 20, b: 46 };
 
 /** Plain SVG chart. Series are named at their line ends, a crosshair reads exact values, `gap` shades the space between two series. */
 export function Chart({
