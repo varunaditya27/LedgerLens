@@ -47,6 +47,8 @@ Everything above works. Matching is one-to-one only; batched payouts, refunds an
 ## Documentation
 
 - [Report](docs/report.md), also at `/report` in the app: the problem in plain words, the algorithm and its proof, the experiments, the limits.
+- Project report, formatted for submission: [PDF](reports/LedgerLens_Report.pdf) and [Word](reports/LedgerLens_Report.docx).
+- [Demonstration video](demo/LedgerLens_Demo.mp4), about three minutes, with [captions](demo/LedgerLens_Demo.srt).
 - [Design system](docs/design-system.md): tokens, type, components, every state, and motion rules.
 - [Glossary](docs/glossary.md): every term used, defined once.
 - [Brand palette](assets/brand/palette.md): what each colour means.
