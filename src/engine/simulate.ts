@@ -15,6 +15,8 @@ export interface SimConfig {
   /** Share of bank records whose amount was shaved by a fee. */
   mismatchRate: number;
   windowMs: number;
+  /** Number of shops. By default one per 330 payments, never fewer than six, so a bigger day means a bigger platform. */
+  shops?: number;
 }
 
 export const DEFAULT_SIM: SimConfig = {
@@ -43,6 +45,7 @@ const DAY_START = Date.UTC(2026, 0, 15, 3, 30);
 export function simulate(c: SimConfig): Dataset {
   const r = rng(c.seed);
   const pick = <T,>(xs: T[]) => xs[Math.floor(r() * xs.length)];
+  const merchants = Array.from({ length: c.shops ?? Math.max(MERCHANTS.length, Math.floor(c.n / 330)) }, (_, i) => MERCHANTS[i] ?? `Shop ${String(i + 1).padStart(3, "0")}`);
 
   const raw: Omit<Entry, "id" | "ref">[] = [];
   for (let k = 0; k < c.n; k++) {
@@ -55,7 +58,7 @@ export function simulate(c: SimConfig): Dataset {
         amount: common ? pick(COMMON) : 5000 + Math.floor(r() * 4900) * 100 + (r() < 0.3 ? Math.floor(r() * 99) : 0),
         currency: "INR",
         at: DAY_START + Math.floor(r() * 12 * 3600_000),
-        merchant: pick(MERCHANTS),
+        merchant: pick(merchants),
         method: pick(METHODS),
       });
     }
