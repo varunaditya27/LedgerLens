@@ -29,6 +29,27 @@ test.describe("how it works", () => {
   });
 });
 
+test.describe("the trace", () => {
+  test("plays greedy to the end without switching method", async ({ page }) => {
+    await page.goto("/stage");
+    const greedy = page.getByRole("button", { name: "Greedy" });
+    await expect(page.getByText(/looks unpaid/)).toBeVisible({ timeout: 10000 });
+    await expect(greedy).toHaveAttribute("aria-pressed", "true");
+    await page.waitForTimeout(3000);
+    await expect(greedy).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("explains the backward step in words and shows the search on request", async ({ page }) => {
+    await page.goto("/stage");
+    await page.getByRole("group", { name: "View" }).getByRole("button", { name: "Flow network" }).click();
+    await page.getByRole("button", { name: "Step 3" }).click();
+    await expect(page.getByText("S1 is held by T1, so go back to T1.")).toBeVisible();
+    await expect(page.getByText(/Search 4: no path/)).toBeVisible();
+    await page.getByRole("button", { name: "Show the search" }).click();
+    await expect(page.getByText("Looked at, in order: Source, T2, S1, T1, S2, Sink.", { exact: false })).toBeVisible();
+  });
+});
+
 test.describe("workbench", () => {
   test("matches a simulated day and shows a result", async ({ page }) => {
     await page.goto("/workbench");

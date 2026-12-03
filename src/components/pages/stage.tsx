@@ -2,11 +2,12 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { networkTrace } from "@/engine";
-import { NetworkView, hasBackStep, pathCaption } from "@/components/network-view";
+import { NetworkView, hasBackStep, pathCaption, searchLog } from "@/components/network-view";
 import { Strands } from "@/components/strands";
 import { Button } from "@/components/ui/button";
 import { Back, Forward, Pause, Play, Replay, Shuffle } from "@/components/ui/icons";
 import { Segmented } from "@/components/ui/segmented";
+import { TraceLog } from "@/components/trace-log";
 import { Timeline, type Beat } from "@/components/ui/timeline";
 import { money } from "@/lib/format";
 import { greedyFrames, maximumFrames, pitchCase, shuffleCase, type Frame } from "@/lib/stage";
@@ -23,7 +24,6 @@ export function Stage() {
   const [view, setView] = useState<View>("matches");
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(true);
-  const [story, setStory] = useState(true);
 
   const trace = useMemo(() => networkTrace(c.adj, c.right.length), [c]);
   const matchFrames = useMemo(() => (mode === "greedy" ? greedyFrames(c) : maximumFrames(c)), [c, mode]);
@@ -40,37 +40,22 @@ export function Stage() {
     [network, trace, matchFrames],
   );
   const full = size === c.left.length;
-  const showStory = story && !network;
+  const netLog = useMemo(() => searchLog(c, trace), [c, trace]);
+  const entries = network ? netLog.entries : matchFrames.slice(1).map((f) => ({ head: f.caption }));
 
   useEffect(() => {
-    if (!playing) return;
-    const t = setTimeout(
-      () => {
-        if (!final) setStep((s) => s + 1);
-        else if (showStory && mode === "greedy") {
-          setMode("maximum");
-          setStep(0);
-        } else {
-          setPlaying(false);
-          setStory(false);
-        }
-      },
-      final ? 2400 : 1200,
-    );
+    if (!playing || final) return;
+    const t = setTimeout(() => setStep((s) => s + 1), 1200);
     return () => clearTimeout(t);
-  }, [playing, final, showStory, mode, step]);
+  }, [playing, final, step]);
 
   const frame = matchFrames[Math.min(step, matchFrames.length - 1)];
   const unreconciled = !network ? c.left.reduce((sum, e, u) => (frame.match[u] === -1 ? sum + e.amount : sum), 0) : 0;
-  const manual = () => {
-    setStory(false);
-    setPlaying(false);
-  };
+  const manual = () => setPlaying(false);
   const restart = (s: number | null) => {
     setSeed(s);
     setMode("greedy");
     setStep(0);
-    setStory(true);
     setPlaying(true);
   };
 
@@ -89,7 +74,6 @@ export function Stage() {
                 options={[{ id: "matches", label: "Matches" }, { id: "network", label: "Flow network" }]}
                 onChange={(v) => {
                   setView(v);
-                  setStory(false);
                   if (v === "network") setMode("maximum");
                   setStep(0);
                   setPlaying(true);
@@ -101,7 +85,6 @@ export function Stage() {
                   value={mode}
                   options={[{ id: "greedy", label: "Greedy" }, { id: "maximum", label: "Maximum matching" }]}
                   onChange={(m) => {
-                    setStory(false);
                     setMode(m);
                     setStep(0);
                     setPlaying(true);
@@ -133,7 +116,7 @@ export function Stage() {
             <Timeline beats={beats} step={at} onSeek={(i) => { manual(); setStep(i); }} />
             <div className="flex flex-wrap items-center gap-2">
               <Button variant="small" aria-label="Previous step" disabled={at === 0} onClick={() => { manual(); setStep((s) => Math.max(0, s - 1)); }}><Back /></Button>
-              <Button variant="solid" onClick={() => { setStory(false); if (final) setStep(0); setPlaying(!playing || final); }}>
+              <Button variant="solid" onClick={() => { if (final) setStep(0); setPlaying(!playing || final); }}>
                 {playing && !final ? <Pause /> : final ? <Replay /> : <Play />}
                 {playing && !final ? "Pause" : final ? "Replay" : "Play"}
               </Button>
@@ -145,8 +128,9 @@ export function Stage() {
           </div>
         </section>
 
-        <section className="flex items-center">
+        <section className="flex flex-col justify-center gap-8">
           {network ? <NetworkView c={c} trace={trace} frame={trace.frames[at]} /> : <Strands c={c} frame={frame} final={final} />}
+          <TraceLog entries={entries} step={at} closing={network && final ? netLog.closing : undefined} />
         </section>
       </div>
     </main>

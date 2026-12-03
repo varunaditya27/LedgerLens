@@ -29,7 +29,7 @@ LedgerLens treats the whole file as one puzzle. It finds the largest set of one-
 <p align="center"><img src="docs/diagrams/pipeline.svg" alt="Pipeline from two CSV files through shared references, candidate pairs, a flow network, augmenting paths and an ambiguity check to a verdict per record" width="100%"></p>
 
 - `src/engine`: flow network, Edmonds-Karp, Hopcroft-Karp, matching, ambiguity detection, review decisions, file importer, simulator, metrics. No UI imports.
-- `src/components`, `src/app`: a scroll-driven landing page and the working pages. How it works replays the algorithm as matches or as the real flow network. The workbench reconciles a day of payments or your own two files. Experiments runs the tests live. Presenter mode is a scripted three and a half minute walkthrough. The report is the full write-up.
+- `src/components`, `src/app`: a scroll-driven landing page and the working pages. How it works replays the algorithm as matches or as the real flow network, with every search written out in words. The workbench reconciles a day of payments or your own two files. Experiments runs the tests live. Presenter mode is a scripted three and a half minute walkthrough. The report is the full write-up.
 
 ## Run it
 

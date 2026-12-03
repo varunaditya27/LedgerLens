@@ -1,84 +1,100 @@
 1
-00:00:00,100 --> 00:00:08,900
-Hi, I'm Varun Aditya, U S N one R V two four I S one four three. This is Ledger Lens, my algorithms project.
+00:00:00,100 --> 00:00:12,800
+Hi, I'm Varun Aditya, U S N one R V two four I S one four three. This is Ledger Lens, my Advanced Algorithms project. It matches a shop's payments to its bank records.
 
 2
-00:00:09,457 --> 00:00:16,782
-It matches a shop's payment records to its bank records, using a maximum matching algorithm built on network flow.
+00:00:13,356 --> 00:00:24,681
+Every business that takes online payments has this chore. Picture a tea shop in Bengaluru taking U P I payments all day. The payment app keeps a list of what customers paid.
 
 3
-00:00:17,340 --> 00:00:24,115
-Here's the problem. A shop keeps one list of what it charged, and the bank keeps another list of what it paid out.
+00:00:25,235 --> 00:00:36,310
+That evening the bank sends its own list of what actually arrived. Two different systems wrote the lists, so there is often no shared id, and the times differ by a minute or two.
 
 4
-00:00:24,673 --> 00:00:33,448
-The two lists have no shared id, and the times differ by a minute or two, so someone has to decide which bank record belongs to which payment.
+00:00:36,863 --> 00:00:49,163
+Pairing every payment with its bank record is called reconciliation. A payment with no partner means missing money or a wrong record, and payment companies face this thousands of times a day.
 
 5
-00:00:34,001 --> 00:00:37,951
-By hand that is slow, and a simple program gets it wrong.
+00:00:49,716 --> 00:00:53,816
+By hand that is slow. And the obvious program gets it wrong.
 
 6
-00:00:38,510 --> 00:00:43,960
-First, the obvious method. Give each payment the first free bank record that fits.
+00:00:54,367 --> 00:01:07,017
+Here are three payments. T one and T two are five hundred rupees each, and T three is eight hundred fifty. The obvious method is greedy: give each payment the first free bank record that fits.
 
 7
-00:00:44,511 --> 00:00:55,661
-Watch T two. T one took the record T two needed, so T two ends up with nothing, and five hundred rupees looks unpaid. The money is fine. The method lost it.
+00:01:07,575 --> 00:01:18,775
+T one fits S one and S two, and takes S one. T two fits only S one, because S two was stamped before T two happened, and S one is already gone.
 
 8
-00:00:56,213 --> 00:01:03,838
-The fix is a flow network. Payments sit on the left, bank records on the right, with a source in front and a sink behind.
+00:01:19,329 --> 00:01:26,529
+T two ends up with nothing, so five hundred rupees looks unpaid. The money is fine. The method lost it.
 
 9
-00:01:04,391 --> 00:01:17,091
-Every possible pair is an arrow with room for exactly one unit. The algorithm, Edmonds Karp, repeatedly finds a path from source to sink with a breadth first search, and pushes one unit along it.
+00:01:27,082 --> 00:01:38,307
+The fix is a flow network: payments on the left, bank records on the right, a source at the start and a sink at the end. Every possible pair is an arrow that carries one unit.
 
 10
-00:01:17,643 --> 00:01:26,668
-The backward arrows matter most. A backward step undoes an earlier choice, which is how T one gives up its record so T two can have it.
+00:01:38,861 --> 00:01:53,086
+The algorithm is Edmonds Karp. It repeats one move: search outward from the source, nearest nodes first, until the search reaches the sink, then push one unit along that path. Search one matches T one with S one.
 
 11
-00:01:27,220 --> 00:01:36,670
-When no path is left, the matching is the largest possible. Each search costs about the size of the graph, and there are at most as many searches as payments.
+00:01:53,638 --> 00:02:02,438
+Search two matches T three with S three. This panel puts every search in plain words, and Show the search adds the order it looked at things.
 
 12
-00:01:37,222 --> 00:01:42,772
-Now a whole simulated day of two thousand payments. Each square is one payment.
+00:02:02,991 --> 00:02:16,091
+Search three is the one that matters. Only T two is still unmatched. It tries S one, but S one is held by T one, so the path goes backward to T one, and on to S two, which is free.
 
 13
-00:01:43,326 --> 00:01:55,251
-Lime means certain. Violet means another equally good answer exists, so a person should decide. Maximum matching found one thousand nine hundred fifty four of them in a few milliseconds.
+00:02:16,644 --> 00:02:28,294
+Flip every step on that path. T two takes S one, and T one moves to S two. All three payments are matched. The backward arrow is the whole trick: it undoes an earlier choice.
 
 14
-00:01:55,807 --> 00:02:03,407
-I can confirm a doubtful match from the keyboard, and the stamp lands. The rest of the day re-solves around my decision.
+00:02:28,847 --> 00:02:42,222
+Then it searches once more and can no longer reach the sink. No path is left, so this matching is the largest possible. Each search costs about the size of the graph, and there are at most as many searches as payments.
 
 15
-00:02:03,963 --> 00:02:07,338
-The experiments page runs live in this browser.
+00:02:42,775 --> 00:02:53,475
+Now the real use. Real bank data is private, so this is a simulated day of two thousand payments, with half the reference ids lost. Each square is one payment.
 
 16
-00:02:13,651 --> 00:02:23,726
-Because the data is simulated, the true pairing is known. Maximum matching finds almost seven points more true pairs than greedy, when most payments look alike.
+00:02:54,033 --> 00:03:06,533
+Lime means matched and certain. Violet means another equally good answer exists, so a person should look. Maximum matching placed one thousand nine hundred fifty four payments in a few milliseconds.
 
 17
-00:02:24,277 --> 00:02:27,977
-And scale. I'll switch the day to half a million payments.
+00:03:07,087 --> 00:03:20,937
+A payment company would use it this way. The engine settles the clear cases and sends only the doubtful ones to a person, who confirms or rejects from the keyboard. Everything else re-solves around that decision.
 
 18
-00:02:32,602 --> 00:02:41,102
-Half a million payments matched in a few seconds, using Hopcroft Karp, a faster version of the same idea, running in the background.
+00:03:21,492 --> 00:03:26,667
+It also reads your own two bank files, in the browser, and sends nothing anywhere.
 
 19
-00:02:41,656 --> 00:02:49,431
-Accuracy stays near ninety seven percent, and the pairs it calls certain are right more than ninety nine times in a hundred.
+00:03:27,222 --> 00:03:31,647
+The experiments page reruns the comparison live in this browser.
 
 20
-00:02:49,983 --> 00:02:58,258
-It has limits. It matches one payment to one bank record, the data is simulated, and the rules are assumptions you can change.
+00:03:36,889 --> 00:03:49,089
+Because the data is simulated, the true pairing is known, so both methods can be scored. When most payments look alike, maximum matching finds almost seven points more true pairs than greedy.
 
 21
-00:02:58,812 --> 00:03:03,012
-The report has the proof, the tests and every number. Thank you.
+00:03:49,643 --> 00:03:53,343
+And scale. I'll switch the day to half a million payments.
+
+22
+00:03:57,956 --> 00:04:04,881
+Half a million payments matched in a few seconds, using Hopcroft Karp, a faster version of the same idea.
+
+23
+00:04:05,436 --> 00:04:16,411
+About ninety seven percent of true pairs are found, greedy would miss roughly eight thousand more in one day, and the pairs it calls certain are right more than ninety nine times in a hundred.
+
+24
+00:04:16,964 --> 00:04:28,964
+It has limits. It matches one payment to one bank record, though banks often pay many payments in one deposit. The data is simulated, and the rules are assumptions you can change.
+
+25
+00:04:29,520 --> 00:04:33,295
+The report has the full proof and every number. Thank you.
 

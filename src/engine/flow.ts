@@ -24,12 +24,14 @@ export class FlowNetwork {
 /**
  * Ford-Fulkerson with breadth-first search for the augmenting path (Edmonds-Karp).
  * Mutates the residual capacities in `net`. `onAugment` receives each path as vertex ids.
+ * `onSearch` receives the vertices each search discovered, in order, including the last search that finds no path.
  */
 export function maxFlow(
   net: FlowNetwork,
   s: number,
   t: number,
   onAugment?: (path: number[]) => void,
+  onSearch?: (discovered: number[]) => void,
 ): number {
   const via = new Int32Array(net.size);
   const queue = new Int32Array(net.size);
@@ -50,6 +52,7 @@ export function maxFlow(
         }
       }
     }
+    if (onSearch) onSearch(Array.from(queue.subarray(0, qt)));
     if (via[t] === -1) return flow;
 
     let bottleneck = Infinity;

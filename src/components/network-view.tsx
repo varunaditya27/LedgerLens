@@ -1,5 +1,6 @@
 import type { NetFrame, NetTrace } from "@/engine";
 import type { Case } from "@/lib/stage";
+import type { TraceEntry } from "@/components/trace-log";
 
 const ROW = 74;
 const X = { s: 36, left: 250, right: 560, t: 774 };
@@ -82,3 +83,40 @@ export function pathCaption(c: Case, trace: NetTrace, frame: NetFrame, index: nu
 
 export const hasBackStep = (trace: NetTrace, f: NetFrame) =>
   f.path.some((v, i) => i > 0 && v > 0 && v <= trace.nLeft && f.path[i - 1] > trace.nLeft && f.path[i - 1] <= trace.nLeft + trace.nRight);
+
+/** One entry per search, in plain words, and a closing entry for the search that finds no path. */
+export function searchLog(c: Case, trace: NetTrace): { entries: TraceEntry[]; closing: TraceEntry } {
+  const { nLeft, nRight } = trace;
+  const T = nLeft + nRight + 1;
+  const isLeft = (v: number) => v >= 1 && v <= nLeft;
+  const isRight = (v: number) => v > nLeft && v < T;
+  const name = (v: number) => (v === 0 ? "Source" : v === T ? "Sink" : isLeft(v) ? c.left[v - 1].id : c.right[v - nLeft - 1].id);
+  const pairs = (f: NetFrame) => trace.arcs.flatMap(([a, b], k) => (isLeft(a) && isRight(b) && f.cap[2 * k] === 0 ? [`${name(a)}-${name(b)}`] : []));
+
+  const entries = trace.frames.slice(1).map((f, i): TraceEntry => {
+    const before = pairs(trace.frames[i]);
+    const now = pairs(f);
+    const added = now.filter((x) => !before.includes(x));
+    const dropped = before.filter((x) => !now.includes(x));
+    const walk = [`Start at ${name(f.path[1])}, which has no record yet.`];
+    for (let k = 1; k < f.path.length - 1; k++) {
+      const u = f.path[k];
+      const v = f.path[k + 1];
+      if (isLeft(u)) walk.push(`${name(u)} tries ${name(v)}.`);
+      else if (isLeft(v)) walk.push(`${name(u)} is held by ${name(v)}, so go back to ${name(v)}.`);
+      else walk.push(`${name(u)} is free, so the path ends.`);
+    }
+    const change = `Added ${added.join(", ")}${dropped.length ? `, dropped ${dropped.join(", ")}` : ""}. Matched so far: ${i + 1} of ${nLeft}.`;
+    return {
+      head: `Search ${i + 1}: ${added.join(", ")}${dropped.length ? ` (drops ${dropped.join(", ")})` : ""}`,
+      plain: `${walk.join(" ")} ${change}`,
+      detail: `Looked at, in order: ${f.search.map(name).join(", ")}. The search stops as soon as it reaches the sink.`,
+    };
+  });
+  const closing: TraceEntry = {
+    head: `Search ${entries.length + 1}: no path`,
+    plain: `The search starts at the source and cannot reach the sink. No path is left, so ${trace.size} is the maximum.`,
+    detail: `Looked at, in order: ${trace.endSearch.map(name).join(", ")}. The sink is not among them.`,
+  };
+  return { entries, closing };
+}

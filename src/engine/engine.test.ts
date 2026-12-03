@@ -229,6 +229,20 @@ describe("scale", () => {
   });
 });
 
+describe("search trace", () => {
+  it("records what each search looked at, in order, and why the last one stopped", () => {
+    const t = networkTrace([[0, 1], [0], [2]], 3);
+    // Vertices: 0 source, 1-3 payments, 4-6 records, 7 sink.
+    expect(t.frames[0].search).toEqual([]);
+    for (const f of t.frames.slice(1)) {
+      expect(f.search[0]).toBe(0);
+      expect(f.search.at(-1)).toBe(7);
+    }
+    expect(t.frames[3].search).toEqual([0, 2, 4, 1, 5, 7]);
+    expect(t.endSearch).not.toContain(7);
+  });
+});
+
 describe("importing real exports", () => {
   it("guesses columns from common bank header names", () => {
     const m = guessMapping(["Txn ID", "UTR", "Txn Amount", "Value Date", "Narration", "Mode"]);

@@ -34,6 +34,10 @@ Every term used in LedgerLens, once, in plain words.
 
 **Ford-Fulkerson.** Find a path with room left, push flow along it, repeat until none exists. **Edmonds-Karp** is the version that always takes the shortest such path, found by breadth-first search.
 
+**Breadth-first search.** Looks at everything one step away first, then everything two steps away, and so on, so the first path it finds to a place has the fewest steps.
+
+**Search trace.** The record of each search the algorithm makes: where it started, what it looked at in order, and the path it found. Shown on the How it works page in plain words, with the order of looking behind a Show the search button.
+
 **Component.** A group of dots joined by lines, separate from every other group. Lookalike payments form components; each is solved alone.
 
 **Certain pair.** A match that appears in every maximum matching. Safe to trust under the rules.

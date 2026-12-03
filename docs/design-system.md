@@ -61,6 +61,7 @@ All values live in `src/app/tokens.css`. Components use tokens only.
 | Range | `ui/range.tsx` | A ruler with tick marks and a square stop |
 | Timeline | `ui/timeline.tsx` | One notch per step, tall and coloured by what happened; a marker slides along it |
 | Navigation | `nav.tsx` | Ledger tabs hang from the top edge; the current page's tab is pulled all the way down |
+| Trace log | `trace-log.tsx` | Every step so far as one line, the latest written out in words, and the order of looking behind a text button |
 | Strands | `strands.tsx` | The two ledgers as slips, strands between them, pen ticks and circles drawn on top |
 | Pixel field | `pages/pixel-field.tsx` | One square per record; a wave sweeps across whenever the data changes |
 | Chart | `pages/chart.tsx` | Lines draw in; a crosshair reads exact values; a shaded gap marks the difference between two lines |

@@ -32,7 +32,7 @@ Greedy never changes its mind. Maximum matching does, by following an augmenting
 
 Build a flow network: a source, one node per payment, one per bank record, and a sink, with a capacity of 1 on every arc. The largest flow equals the largest matching, and because capacities are whole numbers the flow splits into whole paths (the integrality theorem).
 
-Edmonds-Karp finds the flow by choosing each augmenting path with a breadth-first search. Reverse arcs in the residual graph let a path step back along an existing match. See `src/engine/flow.ts` and `src/engine/matching.ts`.
+Edmonds-Karp finds the flow by choosing each augmenting path with a breadth-first search. Reverse arcs in the residual graph let a path step back along an existing match. The How it works page replays every search in plain words, and on request shows the order each search looked at records.
 
 Each augmentation costs one search, O(V + E), and there are at most min(n, m) of them. The graph is first cut into connected components that are solved separately, so the cost follows the largest tangle of look-alike payments, not the file size.
 
@@ -48,7 +48,7 @@ For a maximum matching M, a matched pair is in every maximum matching unless:
 2. its payment can be reached from an unmatched record along an alternating path, or
 3. it lies on an alternating cycle.
 
-One linear pass finds all three (`src/engine/ambiguity.ts`). The pairs that survive are certain; the rest are ambiguous and go to a person. Tests compare this with exhaustive enumeration of every maximum matching on 300 random small graphs, and the flagged set is exactly right.
+One linear pass finds all three. The pairs that survive are certain; the rest are ambiguous and go to a person. Tests compare this with exhaustive enumeration of every maximum matching on 300 random small graphs, and the flagged set is exactly right.
 
 ## 5. The pipeline
 
@@ -68,7 +68,7 @@ Real exports do not use our column names. The workbench reads any CSV, guesses t
 
 Hopcroft-Karp finds a whole layer of shortest paths per pass, in about the square root of the vertex count passes, so large days use it. It matches Edmonds-Karp on 300 random graphs and on a 3,000-payment simulated day. Matching runs in a background worker so the page stays responsive, with the main thread as a fallback.
 
-One simulated day per size, timed in a test script on one laptop. Time covers the whole call: candidates, matching and the certain-or-ambiguous check.
+One simulated day per size, timed on one laptop. Time covers the whole call: candidates, matching and the certain-or-ambiguous check.
 
 | Payments | Time, maximum | Time, greedy | True pairs found, maximum | True pairs found, greedy | Certain pairs right | Sent to a person |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -94,7 +94,7 @@ Experiments times both algorithms up to 500,000 payments. Comparing every pair s
 
 ## 8. Experiments
 
-Real payment data is private, so the experiments use a seeded simulator (`src/engine/simulate.ts`). It writes the true pairing first, then damages the bank file: records dropped, references lost, fees shaved off amounts, stray records added, order shuffled. The matcher never sees the truth; it is used only for scoring.
+Real payment data is private, so the experiments use a seeded simulator. It writes the true pairing first, then damages the bank file: records dropped, references lost, fees shaved off amounts, stray records added, order shuffled. The matcher never sees the truth; it is used only for scoring.
 
 Experiments reruns these in your browser: 2,000 payments, every reference lost, 2% of records missing, 1% strays, three seeded days averaged, look-alike payments from 0% to 70%.
 
@@ -112,18 +112,3 @@ Timings depend on the machine. Accuracy is repeatable because the simulator is s
 - The simulator is not real data. Its numbers show the shape of the effect, not what a real company would see.
 - Maximum matching gives the right count, not proof of who paid whom. Ambiguous pairs need a person.
 - Decisions and settings live in this browser. No account, no sync.
-
-## 10. Where to look in the code
-
-| Idea | File |
-| --- | --- |
-| Flow network, Edmonds-Karp | `src/engine/flow.ts` |
-| Matching and greedy baseline | `src/engine/matching.ts` |
-| Hopcroft-Karp | `src/engine/hopcroft.ts` |
-| Certain versus ambiguous | `src/engine/ambiguity.ts` |
-| Pipeline and decisions | `src/engine/reconcile.ts` |
-| Candidate search | `src/engine/candidates.ts` |
-| Simulator and scoring | `src/engine/simulate.ts`, `src/engine/metrics.ts` |
-| File importer | `src/engine/table.ts`, `src/components/pages/column-mapper.tsx` |
-| The flow network as drawn | `src/engine/network.ts`, `src/components/network-view.tsx` |
-| Tests | `src/engine/engine.test.ts`, `src/components/components.test.tsx`, `e2e/app.spec.ts` |
