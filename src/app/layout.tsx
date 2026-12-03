@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Big_Shoulders, Caveat, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { Footer } from "@/components/footer";
+import { Palette } from "@/components/palette";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { Nav } from "@/components/nav";
 import "./globals.css";
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
         <a href="#main" className="skip">Skip to the content</a>
         <SmoothScroll />
+        <Palette />
         <Nav />
         {children}
         <Footer />
