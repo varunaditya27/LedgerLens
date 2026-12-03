@@ -8,9 +8,11 @@ import { LOOKALIKES, sweepPoint, type Point } from "@/lib/experiments";
 import { pct } from "@/lib/format";
 import { Chart, ChartSkeleton, type Series } from "./chart";
 
-const SIZES = [1000, 2000, 5000, 10000, 20000, 50000];
+const SIZES = [1000, 2000, 5000, 10000, 20000, 50000, 100000, 250000, 500000];
 /** Comparing every pair is quadratic; past this it would freeze the tab, so it is skipped. */
 const NAIVE_LIMIT = 10000;
+/** Edmonds-Karp finds one path at a time; past this it is skipped for the same reason. */
+const EK_LIMIT = 50000;
 const tick = () => new Promise((r) => setTimeout(r, 0));
 const time = (f: () => unknown) => {
   const t = performance.now();
@@ -22,7 +24,7 @@ interface Scale {
   n: number;
   naive: number | null;
   indexed: number;
-  edmondsKarp: number;
+  edmondsKarp: number | null;
   hopcroftKarp: number;
 }
 
@@ -59,7 +61,7 @@ export function Lab() {
           n,
           naive: n <= NAIVE_LIMIT ? time(() => candidatesNaive(d.internal, d.external, DEFAULT_RULES)) : null,
           indexed: time(() => candidates(d.internal, d.external, DEFAULT_RULES)),
-          edmondsKarp: time(() => maxMatching(adj, d.external.length)),
+          edmondsKarp: n <= EK_LIMIT ? time(() => maxMatching(adj, d.external.length)) : null,
           hopcroftKarp: time(() => hopcroftKarp(adj, d.external.length)),
         });
         setStep((k) => k + 1);
@@ -95,7 +97,7 @@ export function Lab() {
   ];
   const cost: Series[] = [
     { name: "Every pair", color: "var(--color-lost)", points: scale.filter((r) => r.naive !== null).map((r) => [r.n, Math.max(r.naive!, 0.1)]) },
-    { name: "Edmonds-Karp", color: "var(--color-rerouted)", points: scale.map((r) => [r.n, Math.max(r.edmondsKarp, 0.1)]) },
+    { name: "Edmonds-Karp", color: "var(--color-rerouted)", points: scale.filter((r) => r.edmondsKarp !== null).map((r) => [r.n, Math.max(r.edmondsKarp!, 0.1)]) },
     { name: "Hopcroft–Karp", color: "var(--color-unsure)", points: scale.map((r) => [r.n, Math.max(r.hopcroftKarp, 0.1)]) },
     { name: "Indexed", color: "var(--color-matched)", points: scale.map((r) => [r.n, Math.max(r.indexed, 0.1)]) },
   ];
@@ -164,7 +166,7 @@ export function Lab() {
         <h2 className={headingCls}>How long matching takes</h2>
         <div className="mt-8">
           {scale.length ? <Chart series={cost} xLabel="Payments" xFormat={(v) => (v >= 1000 ? `${v / 1000}k` : String(v))} yFormat={(v) => `${v} ms`} logX logY w={800} h={400} /> : <ChartSkeleton w={800} h={400} />}
-          <p className="mt-4 max-w-[60ch] text-sm text-muted">Comparing every pair stops at 10,000 payments because beyond that it would freeze this tab. The two matching algorithms give the same answer; Hopcroft–Karp is built for size.</p>
+          <p className="mt-4 max-w-[60ch] text-sm text-muted">Comparing every pair stops at 10,000 payments and Edmonds-Karp at 50,000, because beyond that they would freeze this tab. The two matching algorithms give the same answer; only Hopcroft–Karp runs on up to 500,000.</p>
         </div>
       </section>
     </main>

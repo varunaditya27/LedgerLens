@@ -14,7 +14,7 @@ import { ATTENTION, ORDER, STATUS } from "@/lib/status";
 import { useLocal } from "@/lib/use-local";
 import { useReconcile } from "@/lib/use-reconcile";
 import { ColumnMapper } from "./column-mapper";
-import { PixelField } from "./pixel-field";
+import { PixelField, tileSize } from "./pixel-field";
 import { PixelSkeleton } from "./pixel-skeleton";
 
 type Ref = { side: "i" | "e"; idx: number };
@@ -68,7 +68,11 @@ export function Workbench() {
   const statusOf = (r: Ref) => rowOf(r).status;
   const active = filter.length ? filter : null;
   const cells = useMemo(
-    () => (result ? refs.map((r) => ({ color: info(statusOf(r)).hex, dim: !!active && !active.includes(statusOf(r)) })) : []),
+    () => (result ? refs.map((r) => {
+        const st = statusOf(r);
+        const dim = !!active && !active.includes(st);
+        return { color: info(st).hex, dim, rank: (dim ? 0 : 10) + (ATTENTION.includes(st) ? 2 : st === "orphan" ? 1 : 0) };
+      }) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [refs, result, filter, strategy],
   );
@@ -136,15 +140,15 @@ export function Workbench() {
           {first && !error ? (
             <div role="status" aria-label="Matching in progress">
               <div className="skeleton h-[clamp(7rem,17vw,17rem)] w-[min(100%,36rem)]" />
-              <p className="pulse mt-6 text-[length:var(--text-title)] text-ink-2">Matching {internal.length.toLocaleString("en-IN")} payments…</p>
+              <p className="pulse mt-6 text-[length:var(--text-title)] text-ink-2">Matching {internal.length.toLocaleString("en-US")} payments…</p>
             </div>
           ) : result ? (
             <div className={busy ? "opacity-50 transition-opacity" : "transition-opacity"}>
               <p className="numeral text-[length:var(--text-numeral)]" aria-live="polite">
-                {result.matched.toLocaleString("en-IN")}
+                {result.matched.toLocaleString("en-US")}
               </p>
               <p className="mt-6 text-[length:var(--text-title)] text-ink-2">
-                of {internal.length.toLocaleString("en-IN")} payments matched in <span className="figure text-ink">{result.ms.total.toFixed(0)} ms</span>
+                of {internal.length.toLocaleString("en-US")} payments matched in <span className="figure text-ink">{result.ms.total.toFixed(0)} ms</span>
                 {busy && <span className="pulse ml-3 text-sm">updating…</span>}
               </p>
               {truth && (
@@ -164,7 +168,7 @@ export function Workbench() {
 
           {!fromFiles && (
             <div className="space-y-5">
-              <Segmented label="Payments in the day" value={n} options={[{ id: "500", label: "500" }, { id: "2000", label: "2,000" }, { id: "10000", label: "10,000" }, { id: "50000", label: "50,000" }]} onChange={setN} />
+              <Segmented label="Payments in the day" value={n} options={[{ id: "500", label: "500" }, { id: "2000", label: "2k" }, { id: "10000", label: "10k" }, { id: "50000", label: "50k" }, { id: "100000", label: "100k" }, { id: "250000", label: "250k" }, { id: "500000", label: "500k" }]} onChange={setN} />
               <Range label="Payments that look alike" value={repeat} max={0.8} onChange={setRepeat} />
               <Range label="Payments missing a reference" value={noRef} max={1} onChange={setNoRef} />
               <Range label="Bank records that never arrived" value={missing} max={0.2} onChange={setMissing} />
@@ -204,7 +208,7 @@ export function Workbench() {
                 files[side] && (
                   <p key={side} className="flex items-baseline justify-between gap-3 text-sm text-ink-2">
                     <span className="truncate">
-                      {files[side]!.name}, <span className="figure">{files[side]!.entries.length.toLocaleString("en-IN")}</span> rows
+                      {files[side]!.name}, <span className="figure">{files[side]!.entries.length.toLocaleString("en-US")}</span> rows
                     </span>
                     <button className="shrink-0 underline decoration-rule underline-offset-4 hover:decoration-ink" onClick={() => setFiles((x) => ({ ...x, [side]: undefined }))}>
                       Remove
@@ -252,7 +256,7 @@ export function Workbench() {
                     className="group relative px-3 pb-3 pt-2 text-left transition-opacity aria-pressed:bg-paper-2 disabled:cursor-not-allowed disabled:opacity-35"
                   >
                     <span className="block text-sm text-ink-2 group-hover:text-ink">{info(s).label}</span>
-                    <span className="figure block text-[length:var(--text-title)]">{counts[s].toLocaleString("en-IN")}</span>
+                    <span className="figure block text-[length:var(--text-title)]">{counts[s].toLocaleString("en-US")}</span>
                     <span className="absolute inset-x-0 bottom-0 h-[3px] origin-left transition-transform duration-[var(--dur-long)] ease-[var(--ease-out)]" style={{ background: info(s).hex, transform: `scaleX(${Math.max(0.03, counts[s] / biggest)})` }} />
                   </button>
                 );
@@ -268,6 +272,7 @@ export function Workbench() {
             <div className={`mt-6 ${busy ? "opacity-50 transition-opacity" : "transition-opacity"}`}>
               <PixelField cells={cells} epoch={`${dataKey}${strategy}${settings.windowMin}${settings.toleranceRupees}${decisions.length}`} selected={selIndex >= 0 ? selIndex : null} onHover={(i) => setHover(i === null ? null : refs[i])} onPick={(i) => setSel(refs[i])} />
             </div>
+            {tileSize(refs.length) > 1 && <p className="mt-3 text-sm text-muted">Each square stands for {tileSize(refs.length).toLocaleString("en-US")} payments and is coloured by most of them, with a dot for the one that needs the most attention.</p>}
             <p className="figure mt-3 h-6 text-sm text-ink-2" aria-live="polite">
               {shown && (
                 <>
@@ -302,7 +307,7 @@ export function Workbench() {
             </div>
             {!settingsReady && <div className="mb-4"><Notice tone="warning">This browser won’t save anything. Your decisions work until you close the tab.</Notice></div>}
             <p className="mb-3 text-sm text-muted"><kbd>J</kbd> <kbd>K</kbd> move through the list</p>
-            {listed.length > 200 && <p className="label mb-2">{(listed.length - 200).toLocaleString("en-IN")} more not shown. Narrow the list with the outcome buttons.</p>}
+            {listed.length > 200 && <p className="label mb-2">{(listed.length - 200).toLocaleString("en-US")} more not shown. Narrow the list with the outcome buttons.</p>}
             <div className="bands max-h-[30rem] overflow-y-auto border-y border-rule">
               {listed.slice(0, 200).map((r) => {
                 const e = entryOf(r);

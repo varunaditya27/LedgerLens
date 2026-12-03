@@ -186,7 +186,7 @@
     position: relative;
     isolation: isolate;
     display: grid;
-    grid-template-columns: repeat(var(--n), 1fr);
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
     border: 2px solid var(--color-ink);
   }
   .seg::before {
@@ -200,7 +200,8 @@
     transition: transform var(--dur-long) var(--ease-out);
   }
   .seg > button {
-    padding: var(--space-sm) var(--space-md);
+    min-width: 0;
+    padding: var(--space-sm) var(--space-xs);
     font-size: var(--text-sm);
     font-weight: 600;
     color: var(--color-ink-2);

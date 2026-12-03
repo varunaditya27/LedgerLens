@@ -145,7 +145,7 @@ export function Present() {
               {scene === 0 && <p className="hand text-[length:var(--text-3xl)] leading-tight text-accent">Same payments. No shared id. Which record is which?</p>}
               {scene === 3 && (
                 <div>
-                  <p className="numeral text-[clamp(6rem,11vw,11rem)]">{count.toLocaleString("en-IN")}</p>
+                  <p className="numeral text-[clamp(6rem,11vw,11rem)]">{count.toLocaleString("en-US")}</p>
                   <p className="mt-4 text-[length:var(--text-title)] text-ink-2">of 2,000 payments matched, and {day.r.counts.ambiguous} sent to a person.</p>
                 </div>
               )}

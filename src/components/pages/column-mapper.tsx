@@ -40,7 +40,7 @@ export function ColumnMapper({ side, fileName, table, onApply, onCancel }: { sid
             Read the {side} file
           </h2>
           <p className="figure mt-3 text-sm text-muted">
-            {fileName}, {table.rows.length.toLocaleString("en-IN")} rows
+            {fileName}, {table.rows.length.toLocaleString("en-US")} rows
           </p>
         </div>
 
@@ -69,10 +69,10 @@ export function ColumnMapper({ side, fileName, table, onApply, onCancel }: { sid
         )}
         {parsed && !unreadable && skipped > 0 && (
           <Notice tone="warning">
-            {skipped.toLocaleString("en-IN")} of {table.rows.length.toLocaleString("en-IN")} rows can’t be read and will be skipped. <span className="figure text-sm">{parsed.errors[0]}.</span>
+            {skipped.toLocaleString("en-US")} of {table.rows.length.toLocaleString("en-US")} rows can’t be read and will be skipped. <span className="figure text-sm">{parsed.errors[0]}.</span>
           </Notice>
         )}
-        {parsed && !unreadable && skipped === 0 && <Notice tone="success">All {table.rows.length.toLocaleString("en-IN")} rows can be read.</Notice>}
+        {parsed && !unreadable && skipped === 0 && <Notice tone="success">All {table.rows.length.toLocaleString("en-US")} rows can be read.</Notice>}
         {mapping.merchant === undefined && <Notice tone="info">With no shop column, every record counts as the same shop. If both files have one, pick it in both, and make sure the names are written the same way.</Notice>}
 
         {parsed && parsed.entries.length > 0 && (
@@ -96,7 +96,7 @@ export function ColumnMapper({ side, fileName, table, onApply, onCancel }: { sid
         <div className="flex flex-wrap justify-end gap-4 border-t-2 border-dashed border-rule pt-6">
           <Button variant="small" onClick={() => dialog.current?.close()}>Cancel</Button>
           <Button variant="solid" disabled={!parsed || unreadable} onClick={() => parsed && onApply(parsed.entries)}>
-            Use these {parsed ? parsed.entries.length.toLocaleString("en-IN") : ""} rows
+            Use these {parsed ? parsed.entries.length.toLocaleString("en-US") : ""} rows
           </Button>
         </div>
       </div>

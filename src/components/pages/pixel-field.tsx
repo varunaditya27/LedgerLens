@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BRAND } from "@/lib/brand";
 
 const CELL = 9;
@@ -12,6 +12,19 @@ const BEAM = 120;
 export interface Cell {
   color: string;
   dim?: boolean;
+  /** When one square stands for several records, the highest rank is the one shown. */
+  rank?: number;
+}
+
+const MAX_TILES = 6000;
+/** How many records one square stands for. One, until the day is too large to draw. */
+export const tileSize = (n: number) => Math.max(1, Math.ceil(n / MAX_TILES));
+
+interface Tile extends Cell {
+  /** Index of the record this square opens: the one that needs the most attention. */
+  rep: number;
+  /** Colour of that record when it differs from the square's own colour. */
+  mark?: string;
 }
 
 /** One square per record, on a canvas. A wave sweeps across whenever the data changes. */
@@ -35,8 +48,27 @@ export function PixelField({
   const beam = useRef<{ x: number; y: number } | null>(null);
   const born = useRef(0);
   const raf = useRef(0);
+  const per = tileSize(cells.length);
+  const tiles: Tile[] = useMemo(() => {
+    if (per === 1) return cells.map((c, i) => ({ ...c, rep: i }));
+    const out: Tile[] = [];
+    for (let a = 0; a < cells.length; a += per) {
+      const end = Math.min(cells.length, a + per);
+      const seen = new Map<string, number>();
+      let best = a;
+      let allDim = true;
+      for (let i = a; i < end; i++) {
+        seen.set(cells[i].color, (seen.get(cells[i].color) ?? 0) + 1);
+        if ((cells[i].rank ?? 0) > (cells[best].rank ?? 0)) best = i;
+        if (!cells[i].dim) allDim = false;
+      }
+      const main = [...seen.entries()].sort((x, y) => y[1] - x[1])[0][0];
+      out.push({ color: main, dim: allDim, rep: best, mark: cells[best].color !== main && !cells[best].dim ? cells[best].color : undefined });
+    }
+    return out;
+  }, [cells, per]);
   const cols = Math.max(1, Math.floor((width + GAP) / STEP));
-  const height = Math.ceil(cells.length / cols) * STEP;
+  const height = Math.ceil(tiles.length / cols) * STEP;
 
   useEffect(() => {
     const el = wrap.current;
@@ -46,6 +78,8 @@ export function PixelField({
     setWidth(el.clientWidth);
     return () => ro.disconnect();
   }, []);
+
+  const selectedTile = selected === null ? null : Math.floor(selected / per);
 
   const paint = useCallback(
     (now: number) => {
@@ -61,7 +95,7 @@ export function PixelField({
       g.clearRect(0, 0, width, height);
       const elapsed = now - born.current;
       let live = false;
-      cells.forEach((cell, i) => {
+      tiles.forEach((cell, i) => {
         const col = i % cols;
         const row = Math.floor(i / cols);
         const k = Math.min(1, Math.max(0, (elapsed - col * 5 - row * 9) / 280));
@@ -76,26 +110,30 @@ export function PixelField({
         g.globalAlpha = (cell.dim ? 0.14 : 1) * eased * lit;
         g.fillStyle = cell.color;
         g.fillRect(col * STEP + (CELL - s) / 2, row * STEP + (CELL - s) / 2, s, s);
+        if (cell.mark) {
+          g.fillStyle = cell.mark;
+          g.fillRect(col * STEP + CELL / 2 - 2, row * STEP + CELL / 2 - 2, 4, 4);
+        }
       });
       g.globalAlpha = 1;
       const lens = hover.current;
-      if (lens !== null && cells[lens]) {
+      if (lens !== null && tiles[lens]) {
         const x = (lens % cols) * STEP + CELL / 2;
         const y = Math.floor(lens / cols) * STEP + CELL / 2;
-        g.fillStyle = cells[lens].color;
+        g.fillStyle = tiles[lens].color;
         g.strokeStyle = BRAND.paper;
         g.lineWidth = 2;
         g.fillRect(x - 9, y - 9, 18, 18);
         g.strokeRect(x - 9, y - 9, 18, 18);
       }
-      if (selected !== null) {
+      if (selectedTile !== null) {
         g.strokeStyle = BRAND.paper;
         g.lineWidth = 2;
-        g.strokeRect((selected % cols) * STEP - 3, Math.floor(selected / cols) * STEP - 3, CELL + 6, CELL + 6);
+        g.strokeRect((selectedTile % cols) * STEP - 3, Math.floor(selectedTile / cols) * STEP - 3, CELL + 6, CELL + 6);
       }
       return live;
     },
-    [cells, cols, width, height, selected],
+    [tiles, cols, width, height, selectedTile],
   );
 
   useEffect(() => {
@@ -114,19 +152,19 @@ export function PixelField({
     const r = canvas.current!.getBoundingClientRect();
     const col = Math.floor((e.clientX - r.left) / STEP);
     const i = Math.floor((e.clientY - r.top) / STEP) * cols + col;
-    return col >= 0 && col < cols && i >= 0 && i < cells.length ? i : null;
+    return col >= 0 && col < cols && i >= 0 && i < tiles.length ? i : null;
   };
 
   const onKey = (e: React.KeyboardEvent) => {
     const here = hover.current ?? selected ?? -1;
     const jump: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols, PageDown: cols * 8, PageUp: -cols * 8 };
     let next: number | null = null;
-    if (e.key in jump) next = Math.min(cells.length - 1, Math.max(0, here + jump[e.key]));
+    if (e.key in jump) next = Math.min(tiles.length - 1, Math.max(0, here + jump[e.key]));
     else if (e.key === "Home") next = 0;
-    else if (e.key === "End") next = cells.length - 1;
+    else if (e.key === "End") next = tiles.length - 1;
     else if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      if (here >= 0) onPick(here);
+      if (here >= 0) onPick(tiles[here].rep);
       return;
     } else if (e.key === "Escape") {
       hover.current = null;
@@ -137,7 +175,7 @@ export function PixelField({
     if (next === null) return;
     e.preventDefault();
     hover.current = next;
-    onHover(next);
+    onHover(tiles[next].rep);
     paint(performance.now() + 1e6);
   };
 
@@ -161,7 +199,7 @@ export function PixelField({
           const i = at(e);
           if (i !== hover.current) {
             hover.current = i;
-            onHover(i);
+            onHover(i === null ? null : tiles[i].rep);
           }
           paint(performance.now() + 1e6);
         }}
@@ -173,7 +211,7 @@ export function PixelField({
         }}
         onClick={(e) => {
           const i = at(e);
-          if (i !== null) onPick(i);
+          if (i !== null) onPick(tiles[i].rep);
         }}
       />
     </div>
