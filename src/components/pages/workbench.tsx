@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { DEFAULT_SIM, readTable, resultCsv, score, simulate, toCsv, type Decision, type Entry, type Status, type Strategy, type Table } from "@/engine";
 import { Button } from "@/components/ui/button";
 import { Empty } from "@/components/ui/empty";
@@ -106,6 +106,25 @@ export function Workbench() {
   const detailRow = sel && result ? rowOf(sel) : null;
   const other = sel?.side === "i" ? external : internal;
   const jump = (idx: number) => setSel({ side: sel!.side === "i" ? "e" : "i", idx });
+
+  const canDecide = !!(sel && sel.side === "i" && detailRow && detailRow.partner !== -1 && detailRow.status !== "verified" && detailRow.status !== "confirmed");
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest("input, select, textarea, dialog, [role=application]")) return;
+      const k = e.key.toLowerCase();
+      if (k === "j" || k === "k") {
+        if (!listed.length) return;
+        const at = sel ? listed.findIndex((r) => r.side === sel.side && r.idx === sel.idx) : -1;
+        const next = listed[Math.max(0, Math.min(listed.length - 1, at + (k === "j" ? 1 : -1)))];
+        setSel(next);
+        document.querySelector<HTMLElement>("[data-row][aria-pressed=true]")?.scrollIntoView({ block: "nearest" });
+      } else if (canDecide && detail && detailRow && (k === "c" || k === "x")) {
+        decide(detail.id, other[detailRow.partner].id, k === "c" ? "confirm" : "reject");
+      }
+    };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  });
   const pair = (candIdx: number) => (sel!.side === "i" ? [entryOf(sel!).id, other[candIdx].id] : [other[candIdx].id, entryOf(sel!).id]);
   const settingsReady = !blocked;
 
@@ -282,6 +301,7 @@ export function Workbench() {
               )}
             </div>
             {!settingsReady && <div className="mb-4"><Notice tone="warning">This browser won’t save anything. Your decisions work until you close the tab.</Notice></div>}
+            <p className="mb-3 text-sm text-muted"><kbd>J</kbd> <kbd>K</kbd> move through the list</p>
             {listed.length > 200 && <p className="label mb-2">{(listed.length - 200).toLocaleString("en-IN")} more not shown. Narrow the list with the outcome buttons.</p>}
             <div className="bands max-h-[30rem] overflow-y-auto border-y border-rule">
               {listed.slice(0, 200).map((r) => {
@@ -289,7 +309,7 @@ export function Workbench() {
                 const st = info(statusOf(r));
                 const on = sel?.side === r.side && sel.idx === r.idx;
                 return (
-                  <button key={`${r.side}${r.idx}`} onClick={() => setSel(r)} aria-pressed={on} className="grid w-full grid-cols-[auto_1fr] items-center gap-x-3 px-3 sm:grid-cols-[6.5rem_7rem_6rem_1fr] py-2.5 text-left text-sm transition-colors hover:bg-paper-3 aria-pressed:bg-paper-3">
+                  <button key={`${r.side}${r.idx}`} data-row onClick={() => setSel(r)} aria-pressed={on} className="grid w-full grid-cols-[auto_1fr] items-center gap-x-3 px-3 sm:grid-cols-[6.5rem_7rem_6rem_1fr] py-2.5 text-left text-sm transition-colors hover:bg-paper-3 aria-pressed:bg-paper-3">
                     <span className="figure">{e.id}</span>
                     <span className="figure text-right">{money(e.amount)}</span>
                     <span className="figure text-muted max-sm:hidden">{clock(e.at)}</span>
@@ -306,7 +326,8 @@ export function Workbench() {
             </div>
           </div>
 
-          <div className="slip min-h-72 px-7 pt-8 lg:rotate-1" style={{ borderTop: `8px solid ${detailRow ? info(detailRow.status).hex : "var(--color-rule)"}` }}>
+          <div key={detailRow?.status === "confirmed" ? `${detail?.id}-hit` : "calm"} className={`slip relative min-h-72 px-7 pt-8 lg:rotate-1 ${detailRow?.status === "confirmed" ? "slip--hit" : ""}`} style={{ borderTop: `8px solid ${detailRow ? info(detailRow.status).hex : "var(--color-rule)"}` }}>
+            {detailRow?.status === "confirmed" && <p className="stamp" aria-hidden="true">CONFIRMED</p>}
             {detail && detailRow ? (
               <div className="space-y-5">
                 <p className="numeral text-7xl">{detail.id}</p>
@@ -334,8 +355,8 @@ export function Workbench() {
                       <Button variant="small" onClick={() => undo(detail.id)}>Undo my decision</Button>
                     ) : (
                       <>
-                        <Button variant="solid" className="btn--small" onClick={() => decide(detail.id, other[detailRow.partner].id, "confirm")}>Confirm this match</Button>
-                        <Button variant="small" onClick={() => decide(detail.id, other[detailRow.partner].id, "reject")}>This match is wrong</Button>
+                        <Button variant="solid" className="btn--small" onClick={() => decide(detail.id, other[detailRow.partner].id, "confirm")}>Confirm this match <kbd>C</kbd></Button>
+                        <Button variant="small" onClick={() => decide(detail.id, other[detailRow.partner].id, "reject")}>This match is wrong <kbd>X</kbd></Button>
                       </>
                     )}
                   </div>

@@ -6,6 +6,8 @@ import { BRAND } from "@/lib/brand";
 const CELL = 9;
 const GAP = 2;
 const STEP = CELL + GAP;
+/** Radius of the flashlight that follows the pointer, in pixels. */
+const BEAM = 120;
 
 export interface Cell {
   color: string;
@@ -30,6 +32,7 @@ export function PixelField({
   const canvas = useRef<HTMLCanvasElement>(null);
   const [width, setWidth] = useState(0);
   const hover = useRef<number | null>(null);
+  const beam = useRef<{ x: number; y: number } | null>(null);
   const born = useRef(0);
   const raf = useRef(0);
   const cols = Math.max(1, Math.floor((width + GAP) / STEP));
@@ -65,7 +68,12 @@ export function PixelField({
         if (k < 1) live = true;
         const eased = 1 - (1 - k) ** 3;
         const s = CELL * (0.35 + 0.65 * eased);
-        g.globalAlpha = (cell.dim ? 0.14 : 1) * eased;
+        let lit = 1;
+        if (beam.current) {
+          const d = Math.hypot(col * STEP + CELL / 2 - beam.current.x, row * STEP + CELL / 2 - beam.current.y);
+          lit = 0.3 + 0.7 * Math.max(0, 1 - d / BEAM) ** 1.5;
+        }
+        g.globalAlpha = (cell.dim ? 0.14 : 1) * eased * lit;
         g.fillStyle = cell.color;
         g.fillRect(col * STEP + (CELL - s) / 2, row * STEP + (CELL - s) / 2, s, s);
       });
@@ -148,14 +156,17 @@ export function PixelField({
         style={{ width, height, display: "block" }}
         aria-hidden="true"
         onMouseMove={(e) => {
+          const r = canvas.current!.getBoundingClientRect();
+          beam.current = { x: e.clientX - r.left, y: e.clientY - r.top };
           const i = at(e);
           if (i !== hover.current) {
             hover.current = i;
             onHover(i);
-            paint(performance.now() + 1e6);
           }
+          paint(performance.now() + 1e6);
         }}
         onMouseLeave={() => {
+          beam.current = null;
           hover.current = null;
           onHover(null);
           paint(performance.now() + 1e6);
