@@ -221,6 +221,12 @@ describe("scale", () => {
     expect(t.size).toBe(3);
     expect(t.frames).toHaveLength(4);
   });
+
+  it("meets payments in file order, so the last path steps back through a record to reroute T1", () => {
+    const t = networkTrace([[0, 1], [0], [2]], 3);
+    // Vertices: 0 source, 1-3 payments T1-T3, 4-6 records S1-S3, 7 sink.
+    expect(t.frames.map((f) => f.path)).toEqual([[], [0, 1, 4, 7], [0, 3, 6, 7], [0, 2, 4, 1, 5, 7]]);
+  });
 });
 
 describe("importing real exports", () => {

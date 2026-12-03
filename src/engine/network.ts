@@ -27,9 +27,10 @@ export function networkTrace(adj: number[][], nRight: number): NetTrace {
     net.addEdge(u, v, 1);
     arcs.push([u, v]);
   };
-  for (let u = 0; u < nLeft; u++) add(S, 1 + u);
-  adj.forEach((list, u) => list.forEach((v) => add(1 + u, 1 + nLeft + v)));
-  for (let v = 0; v < nRight; v++) add(1 + nLeft + v, T);
+  // The search reads each vertex's newest arc first, so arcs go in last-first to make it meet payments in file order.
+  for (let u = nLeft - 1; u >= 0; u--) add(S, 1 + u);
+  for (let u = nLeft - 1; u >= 0; u--) for (let k = adj[u].length - 1; k >= 0; k--) add(1 + u, 1 + nLeft + adj[u][k]);
+  for (let v = nRight - 1; v >= 0; v--) add(1 + nLeft + v, T);
 
   const frames: NetFrame[] = [{ cap: [...net.cap], path: [] }];
   const size = maxFlow(net, S, T, (path) => frames.push({ cap: [...net.cap], path }));
