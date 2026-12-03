@@ -8,7 +8,7 @@ export interface SimConfig {
   missingRate: number;
   /** Share of true pairs whose shared reference id was lost on both sides. */
   noRefRate: number;
-  /** Share of payments that copy the amount, merchant and method of a recent one, a few seconds apart. */
+  /** Share of payments that copy the amount, merchant and method of a recent one, within the matching window. */
   repeatRate: number;
   /** Extra bank records with no internal payment, as a share of n. */
   orphanRate: number;

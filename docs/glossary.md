@@ -46,7 +46,7 @@ Every term used in LedgerLens, once, in plain words.
 
 **Precision and recall.** Of the pairs the engine reported, the share that are right (precision). Of the true pairs, the share the engine found (recall).
 
-**Lookalike payments.** Payments with the same amount, shop and method a few seconds apart. The cause of ambiguity.
+**Lookalike payments.** Payments with the same amount, shop and method, close enough in time that one bank record could belong to either. The cause of ambiguity.
 
 **Decision.** A ruling a person makes on one pair: confirm it or reject it. Confirmed pairs are fixed first and everything else works around them; rejected pairs are never used. Saved in the browser, by id.
 
